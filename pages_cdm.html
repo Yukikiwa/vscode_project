@@ -1,0 +1,433 @@
+<!-- page-cdm-entity -->
+<div id="page-cdm-entity" style="display:flex;height:100%;font-family:'Segoe UI',sans-serif;font-size:13px;background:#f5f6fa;">
+  <!-- Left Tree -->
+  <div style="width:240px;min-width:180px;background:#fff;border-right:1px solid #e0e3ea;display:flex;flex-direction:column;">
+    <div style="padding:10px 12px 6px;font-weight:600;color:#333;border-bottom:1px solid #e8eaf0;display:flex;align-items:center;justify-content:space-between;">
+      <span>概念实体</span>
+      <button style="background:none;border:none;cursor:pointer;color:#5b8dee;font-size:18px;line-height:1;" title="新增">+</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:6px 0;">
+      <!-- Package 1 -->
+      <div class="cdm-pkg-node" style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;user-select:none;">
+        <span style="margin-right:4px;">▾</span>飞行器平台
+      </div>
+      <div style="padding-left:18px;">
+        <div class="cdm-entity-node selected" style="padding:5px 10px;border-radius:4px;background:#ebf2ff;color:#2563eb;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 5px;">E</span>飞行器
+        </div>
+        <div class="cdm-entity-node" style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#f0fdf4;color:#15803d;border-radius:3px;padding:1px 5px;">V</span>平台视图
+        </div>
+        <div class="cdm-entity-node" style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 5px;">E</span>发动机
+        </div>
+      </div>
+      <!-- Package 2 -->
+      <div class="cdm-pkg-node" style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;user-select:none;margin-top:4px;">
+        <span style="margin-right:4px;">▾</span>传感器系统
+      </div>
+      <div style="padding-left:18px;">
+        <div class="cdm-entity-node" style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 5px;">E</span>雷达传感器
+        </div>
+        <div class="cdm-entity-node" style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 5px;">E</span>光电传感器
+        </div>
+        <div class="cdm-entity-node" style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#f0fdf4;color:#15803d;border-radius:3px;padding:1px 5px;">V</span>传感器视图
+        </div>
+      </div>
+      <!-- Package 3 -->
+      <div class="cdm-pkg-node" style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;user-select:none;margin-top:4px;">
+        <span style="margin-right:4px;">▸</span>导航控制
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Detail -->
+  <div style="flex:1;overflow-y:auto;padding:20px 24px;">
+    <!-- Detail header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:2px 7px;font-weight:600;">E</span>
+        <span style="font-size:16px;font-weight:700;color:#1a1d23;">飞行器</span>
+        <span style="font-size:12px;color:#888;margin-left:4px;">cdm_entity</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button style="padding:5px 14px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">保存</button>
+        <button style="padding:5px 14px;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:5px;cursor:pointer;font-size:12px;">取消</button>
+      </div>
+    </div>
+
+    <!-- Basic fields -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-weight:600;color:#374151;margin-bottom:14px;font-size:13px;">基本信息</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">名称 <span style="color:#ef4444;">*</span></label>
+          <input value="飞行器" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">标识符 <span style="color:#ef4444;">*</span></label>
+          <input value="AIRCRAFT" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;font-family:monospace;outline:none;" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">描述</label>
+          <textarea style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;resize:vertical;min-height:70px;outline:none;">表示一种飞行器平台的概念实体，涵盖飞行器的基本物理属性与运动状态。</textarea>
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">所属包</label>
+          <select style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;">
+            <option selected>飞行器平台</option>
+            <option>传感器系统</option>
+            <option>导航控制</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">组合模型</label>
+          <select style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;">
+            <option>-- 无 --</option>
+            <option selected>飞行器组合体</option>
+            <option>传感器组合体</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 属性列表 -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-weight:600;color:#374151;font-size:13px;">属性列表</span>
+        <button style="padding:4px 12px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">+ 新增属性</button>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#f9fafb;">
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:44px;">序号</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">名称</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">标识符</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:110px;">类别</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">组合模型</th>
+            <th style="padding:8px 10px;text-align:center;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:80px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">1</td>
+            <td style="padding:8px 10px;color:#111827;">飞行速度</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">FLIGHT_SPEED</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;color:#6b7280;">--</td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;" title="编辑">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;" title="删除">✕</button>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">2</td>
+            <td style="padding:8px 10px;color:#111827;">飞行高度</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">FLIGHT_ALT</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;color:#6b7280;">--</td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">3</td>
+            <td style="padding:8px 10px;color:#111827;">发动机</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">ENGINE</td>
+            <td style="padding:8px 10px;"><span style="background:#dbeafe;color:#1e40af;border-radius:3px;padding:1px 7px;font-size:11px;">概念实体</span></td>
+            <td style="padding:8px 10px;color:#374151;">飞行器组合体</td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">4</td>
+            <td style="padding:8px 10px;color:#111827;">航向角</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">HEADING</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;color:#6b7280;">--</td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 10px;color:#9ca3af;">5</td>
+            <td style="padding:8px 10px;color:#111827;">俯仰角</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">PITCH</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;color:#6b7280;">--</td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right-click context menu (hidden by default, shown as example) -->
+  <div id="cdm-entity-ctx-menu" style="position:absolute;top:120px;left:200px;background:#fff;border:1px solid #d1d5db;border-radius:7px;box-shadow:0 4px 20px rgba(0,0,0,0.13);z-index:1000;min-width:160px;padding:4px 0;display:none;">
+    <div style="padding:7px 16px;cursor:pointer;color:#374151;font-size:13px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background=''">新增实体</div>
+    <div style="padding:7px 16px;cursor:pointer;color:#374151;font-size:13px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background=''">新增视图</div>
+    <div style="padding:7px 16px;cursor:pointer;color:#374151;font-size:13px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background=''">新增可观测量</div>
+    <div style="padding:7px 16px;cursor:pointer;color:#374151;font-size:13px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background=''">创建逻辑实体</div>
+    <div style="border-top:1px solid #e5e7eb;margin:3px 0;"></div>
+    <div style="padding:7px 16px;cursor:pointer;color:#ef4444;font-size:13px;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">删除</div>
+  </div>
+</div>
+
+<!-- page-cdm-view -->
+<div id="page-cdm-view" style="display:flex;height:100%;font-family:'Segoe UI',sans-serif;font-size:13px;background:#f5f6fa;">
+  <!-- Left Tree -->
+  <div style="width:240px;min-width:180px;background:#fff;border-right:1px solid #e0e3ea;display:flex;flex-direction:column;">
+    <div style="padding:10px 12px 6px;font-weight:600;color:#333;border-bottom:1px solid #e8eaf0;display:flex;align-items:center;justify-content:space-between;">
+      <span>概念视图</span>
+      <button style="background:none;border:none;cursor:pointer;color:#5b8dee;font-size:18px;line-height:1;" title="新增">+</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:6px 0;">
+      <div style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;">
+        <span style="margin-right:4px;">▾</span>飞行器平台
+      </div>
+      <div style="padding-left:18px;">
+        <div style="padding:5px 10px;border-radius:4px;background:#f0fdf4;color:#15803d;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dcfce7;color:#166534;border-radius:3px;padding:1px 5px;">V</span>平台视图
+        </div>
+      </div>
+      <div style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;margin-top:4px;">
+        <span style="margin-right:4px;">▾</span>传感器系统
+      </div>
+      <div style="padding-left:18px;">
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#dcfce7;color:#166534;border-radius:3px;padding:1px 5px;">V</span>传感器视图
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Detail -->
+  <div style="flex:1;overflow-y:auto;padding:20px 24px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;background:#dcfce7;color:#166534;border-radius:3px;padding:2px 7px;font-weight:600;">V</span>
+        <span style="font-size:16px;font-weight:700;color:#1a1d23;">平台视图</span>
+        <span style="font-size:12px;color:#888;margin-left:4px;">cdm_view</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button style="padding:5px 14px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">保存</button>
+        <button style="padding:5px 14px;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:5px;cursor:pointer;font-size:12px;">取消</button>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-weight:600;color:#374151;margin-bottom:14px;font-size:13px;">基本信息</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">名称 <span style="color:#ef4444;">*</span></label>
+          <input value="平台视图" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">标识符 <span style="color:#ef4444;">*</span></label>
+          <input value="PLATFORM_VIEW" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;font-family:monospace;outline:none;" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">描述</label>
+          <textarea style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;resize:vertical;min-height:65px;outline:none;">飞行器平台的概念视图，汇聚飞行器关键可观测量用于跨系统共享与查询。</textarea>
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">所属包</label>
+          <select style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;">
+            <option selected>飞行器平台</option>
+            <option>传感器系统</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 属性列表 with 投射目标 -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-weight:600;color:#374151;font-size:13px;">属性列表</span>
+        <button style="padding:4px 12px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">+ 新增属性</button>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#f9fafb;">
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:44px;">序号</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">名称</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">标识符</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:110px;">类别</th>
+            <th style="padding:8px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">投射目标</th>
+            <th style="padding:8px 10px;text-align:center;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;width:80px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">1</td>
+            <td style="padding:8px 10px;color:#111827;">飞行速度</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">FLIGHT_SPEED</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;"><span style="color:#2563eb;font-family:monospace;font-size:12px;">AIRCRAFT.FLIGHT_SPEED</span></td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">2</td>
+            <td style="padding:8px 10px;color:#111827;">飞行高度</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">FLIGHT_ALT</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;"><span style="color:#2563eb;font-family:monospace;font-size:12px;">AIRCRAFT.FLIGHT_ALT</span></td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#9ca3af;">3</td>
+            <td style="padding:8px 10px;color:#111827;">航向角</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">HEADING</td>
+            <td style="padding:8px 10px;"><span style="background:#fef9c3;color:#92400e;border-radius:3px;padding:1px 7px;font-size:11px;">可观测量</span></td>
+            <td style="padding:8px 10px;"><span style="color:#2563eb;font-family:monospace;font-size:12px;">AIRCRAFT.HEADING</span></td>
+            <td style="padding:8px 10px;text-align:center;">
+              <button style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:14px;">✏</button>
+              <button style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:14px;">✕</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div id="page-cdm-observable" style="display:flex;height:100%;font-family:'Segoe UI',sans-serif;font-size:13px;background:#f5f6fa;">
+  <!-- Left Tree -->
+  <div style="width:240px;min-width:180px;background:#fff;border-right:1px solid #e0e3ea;display:flex;flex-direction:column;">
+    <div style="padding:10px 12px 6px;font-weight:600;color:#333;border-bottom:1px solid #e8eaf0;display:flex;align-items:center;justify-content:space-between;">
+      <span>可观测量</span>
+      <button style="background:none;border:none;cursor:pointer;color:#5b8dee;font-size:18px;line-height:1;" title="新增">+</button>
+    </div>
+    <div style="padding:6px 8px;border-bottom:1px solid #f0f1f5;">
+      <input placeholder="搜索可观测量..." style="width:100%;box-sizing:border-box;padding:5px 9px;border:1px solid #e0e3ea;border-radius:5px;font-size:12px;outline:none;color:#555;" />
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:6px 0;">
+      <div style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;">
+        <span style="margin-right:4px;">▾</span>飞行器平台
+      </div>
+      <div style="padding-left:18px;">
+        <div style="padding:5px 10px;border-radius:4px;background:#fff7ed;color:#c2410c;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>飞行速度
+        </div>
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>飞行高度
+        </div>
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>航向角
+        </div>
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>俯仰角
+        </div>
+      </div>
+      <div style="padding:5px 10px 3px;color:#666;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer;margin-top:4px;">
+        <span style="margin-right:4px;">▾</span>传感器系统
+      </div>
+      <div style="padding-left:18px;">
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>探测距离
+        </div>
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>方位角
+        </div>
+        <div style="padding:5px 10px;border-radius:4px;color:#333;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:1px 5px;">O</span>仰角
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Detail -->
+  <div style="flex:1;overflow-y:auto;padding:20px 24px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;background:#ffedd5;color:#ea580c;border-radius:3px;padding:2px 7px;font-weight:600;">O</span>
+        <span style="font-size:16px;font-weight:700;color:#1a1d23;">飞行速度</span>
+        <span style="font-size:12px;color:#888;margin-left:4px;">cdm_observable</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button style="padding:5px 14px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">保存</button>
+        <button style="padding:5px 14px;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:5px;cursor:pointer;font-size:12px;">取消</button>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-weight:600;color:#374151;margin-bottom:14px;font-size:13px;">基本信息</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">名称 <span style="color:#ef4444;">*</span></label>
+          <input value="飞行速度" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;outline:none;" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">标识符 <span style="color:#ef4444;">*</span></label>
+          <input value="FLIGHT_SPEED" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;font-family:monospace;outline:none;" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">描述</label>
+          <textarea style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;resize:vertical;min-height:60px;outline:none;">飞行器相对于空气的飞行速度，单位为节（kts）或马赫数（Ma）。</textarea>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">语义约束</label>
+          <textarea style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;resize:vertical;min-height:80px;outline:none;font-family:monospace;background:#f9fafb;">取值范围: [0, 5000] kts
+单位制: 国际单位 / 英制可选
+精度要求: 小数点后2位
+有效条件: 飞行器处于飞行状态</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related measurements -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-weight:600;color:#374151;font-size:13px;">关联测量量 (LDM)</span>
+        <button style="padding:4px 12px;background:#f59e0b;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">+ 创建测量量</button>
+      </div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:10px;">引用此可观测量的逻辑测量量</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#f9fafb;">
+            <th style="padding:7px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">测量量名称</th>
+            <th style="padding:7px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">标识符</th>
+            <th style="padding:7px 10px;text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">所属LDM实体</th>
+            <th style="padding:7px 10px;text-align:center;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#111827;">速度测量</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">SPEED_MEAS</td>
+            <td style="padding:8px 10px;color:#374151;">飞行器LDM</td>
+            <td style="padding:8px 10px;text-align:center;"><a href="#" style="color:#2563eb;text-decoration:none;font-size:12px;">跳转</a></td>
+          </tr>
+          <tr style="border-bottom:1px solid #f3f4f6;">
+            <td style="padding:8px 10px;color:#111827;">速度数据项</td>
+            <td style="padding:8px 10px;font-family:monospace;color:#374151;">SPEED_ITEM</td>
+            <td style="padding:8px 10px;color:#374151;">雷达追踪LDM</td>
+            <td style="padding:8px 10px;text-align:center;"><a href="#" style="color:#2563eb;text-decoration:none;font-size:12px;">跳转</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right-click context menu -->
+  <div id="cdm-obs-ctx-menu" style="position:absolute;top:200px;left:200px;background:#fff;border:1px solid #d1d5db;border-radius:7px;box-shadow:0 4px 20px rgba(0,0,0,0.13);z-index:1000;min-width:140px;padding:4px 0;display:none;">
+    <div style="padding:7px 16px;cursor:pointer;color:#374151;font-size:13px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background=''">创建测量量</div>
+    <div style="border-top:1px solid #e5e7eb;margin:3px 0;"></div>
+    <div style="padding:7px 16px;cursor:pointer;color:#ef4444;font-size:13px;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">删除</div>
+  </div>
+</div>

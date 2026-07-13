@@ -1,0 +1,220 @@
+<!-- page-import -->
+<div id="page-import" style="display:flex;flex-direction:column;height:100%;font-family:'Segoe UI',sans-serif;font-size:13px;background:#f5f6fa;">
+  <!-- Header -->
+  <div style="background:#fff;border-bottom:1px solid #e0e3ea;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;">
+    <span style="font-weight:700;font-size:15px;color:#1a1d23;">ICD导入</span>
+    <span style="font-size:12px;color:#6b7280;margin-left:4px;">将外部ICD文件解析并导入数据字典</span>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:20px 24px;display:flex;gap:20px;min-height:0;">
+    <!-- Left: source + config -->
+    <div style="width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:16px;">
+      <!-- Source selector -->
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px;">
+        <div style="font-weight:600;color:#374151;margin-bottom:12px;font-size:13px;">数据源</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid #2563eb;border-radius:6px;background:#eff6ff;cursor:pointer;">
+            <input type="radio" name="icd-src" checked style="accent-color:#2563eb;" />
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#1d4ed8;">XML上传</div>
+              <div style="font-size:11px;color:#6b7280;">上传本地ICD XML文件</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:6px;cursor:pointer;">
+            <input type="radio" name="icd-src" style="accent-color:#2563eb;" />
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#374151;">系统内浏览</div>
+              <div style="font-size:11px;color:#6b7280;">从系统已有ICD文档中选择</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:6px;cursor:pointer;">
+            <input type="radio" name="icd-src" style="accent-color:#2563eb;" />
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#374151;">跨项目浏览</div>
+              <div style="font-size:11px;color:#6b7280;">从其他项目导入ICD定义</div>
+            </div>
+          </label>
+        </div>
+        <div style="margin-top:14px;border:2px dashed #d1d5db;border-radius:7px;padding:20px;text-align:center;background:#f9fafb;cursor:pointer;">
+          <div style="font-size:28px;color:#d1d5db;margin-bottom:8px;">&#8593;</div>
+          <div style="font-size:13px;color:#374151;font-weight:500;">点击或拖拽上传XML文件</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">支持 .xml 格式，最大 50MB</div>
+          <div style="margin-top:12px;padding:5px 16px;background:#2563eb;color:#fff;border:none;border-radius:5px;font-size:12px;display:inline-block;cursor:pointer;">选择文件</div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;display:flex;align-items:center;gap:8px;">
+          <span style="color:#059669;font-size:16px;">&#10003;</span>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:#166534;">AircraftICD_v2.xml</div>
+            <div style="font-size:11px;color:#6b7280;">2.4 MB · 已上传</div>
+          </div>
+        </div>
+      </div>
+      <!-- Import config -->
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px;">
+        <div style="font-weight:600;color:#374151;margin-bottom:12px;font-size:13px;">导入配置</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">目标CDM包</label>
+            <select style="width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;outline:none;">
+              <option>飞行器平台</option>
+              <option>传感器系统</option>
+              <option>导航控制</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px;">冲突处理默认策略</label>
+            <select style="width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;outline:none;">
+              <option>逐项确认</option>
+              <option>全部覆盖</option>
+              <option>全部跳过</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;">
+            <input type="checkbox" checked style="accent-color:#2563eb;" />自动创建LDM测量量映射
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;">
+            <input type="checkbox" style="accent-color:#2563eb;" />导入后自动运行层间追溯分析
+          </label>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button style="flex:1;padding:7px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600;">开始解析</button>
+          <button style="padding:7px 14px;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:5px;cursor:pointer;font-size:12px;">重置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: preview + results -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0;">
+      <!-- Preview tree -->
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span style="font-weight:600;color:#374151;font-size:13px;">解析预览</span>
+          <span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:3px;">共解析到 18 个字段</span>
+        </div>
+        <div style="font-size:12px;line-height:1.8;font-family:monospace;color:#374151;background:#f9fafb;border-radius:5px;padding:12px 14px;max-height:200px;overflow-y:auto;">
+          <div style="color:#9ca3af;">AircraftICD_v2.xml</div>
+          <div style="padding-left:16px;">
+            <div>&#8735; <span style="color:#2563eb;">Aircraft</span> <span style="color:#9ca3af;">(struct)</span></div>
+            <div style="padding-left:18px;">
+              <div>&#8735; <span style="color:#d97706;">Nav</span> <span style="color:#9ca3af;">(struct)</span></div>
+              <div style="padding-left:18px;">
+                <div style="background:#fef9c3;border-radius:2px;padding:0 3px;">&#9654; speedKts <span style="color:#9ca3af;">float32</span> <span style="color:#059669;font-size:10px;">&#10003;可映射</span></div>
+                <div style="background:#fef9c3;border-radius:2px;padding:0 3px;">&#9654; altFt <span style="color:#9ca3af;">float32</span> <span style="color:#059669;font-size:10px;">&#10003;可映射</span></div>
+                <div>&#9654; headingDeg <span style="color:#9ca3af;">float32</span> <span style="color:#059669;font-size:10px;">&#10003;可映射</span></div>
+                <div>&#9654; pitchDeg <span style="color:#9ca3af;">float32</span> <span style="color:#d97706;font-size:10px;">&#9888;已存在</span></div>
+              </div>
+              <div>&#8735; <span style="color:#d97706;">Status</span> <span style="color:#9ca3af;">(struct)</span></div>
+              <div style="padding-left:18px;">
+                <div>&#9654; operationalMode <span style="color:#9ca3af;">enum</span> <span style="color:#9ca3af;font-size:10px;">- 无匹配</span></div>
+                <div>&#9654; faultCode <span style="color:#9ca3af;">uint16</span> <span style="color:#9ca3af;font-size:10px;">- 无匹配</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result summary cards -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:#2563eb;">18</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">解析字段总数</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:#059669;">12</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">成功导入</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:#d97706;">3</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">冲突待处理</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:#9ca3af;">3</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">跳过</div>
+        </div>
+      </div>
+
+      <!-- Conflict table -->
+      <div style="background:#fff;border:2px solid #f59e0b;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <span style="color:#d97706;font-size:16px;">&#9888;</span>
+          <span style="font-weight:600;color:#374151;font-size:13px;">冲突处理</span>
+          <span style="font-size:12px;color:#6b7280;margin-left:4px;">检测到 3 个冲突，请选择处理方式</span>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <button style="padding:4px 12px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;">确认全部</button>
+            <button style="padding:4px 12px;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:5px;cursor:pointer;font-size:12px;">取消导入</button>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:#fef9c3;">
+              <th style="padding:7px 10px;text-align:left;color:#92400e;font-weight:600;border-bottom:1px solid #fde68a;width:40px;">序号</th>
+              <th style="padding:7px 10px;text-align:left;color:#92400e;font-weight:600;border-bottom:1px solid #fde68a;">导入元素</th>
+              <th style="padding:7px 10px;text-align:left;color:#92400e;font-weight:600;border-bottom:1px solid #fde68a;">已存在元素</th>
+              <th style="padding:7px 10px;text-align:left;color:#92400e;font-weight:600;border-bottom:1px solid #fde68a;width:180px;">处理方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #f3f4f6;">
+              <td style="padding:8px 10px;color:#9ca3af;">1</td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">pitchDeg</div>
+                <div style="font-size:11px;color:#6b7280;">float32 · Nav结构体</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">俯仰角 (PITCH)</div>
+                <div style="font-size:11px;color:#6b7280;">float64 · 飞行器平台包</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <select style="width:100%;padding:5px 8px;border:1px solid #fbbf24;border-radius:4px;font-size:12px;background:#fffbeb;outline:none;">
+                  <option selected>覆盖</option>
+                  <option>跳过</option>
+                  <option>改标识符</option>
+                </select>
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid #f3f4f6;">
+              <td style="padding:8px 10px;color:#9ca3af;">2</td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">rollDeg</div>
+                <div style="font-size:11px;color:#6b7280;">float32 · Nav结构体</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">滚转角 (ROLL)</div>
+                <div style="font-size:11px;color:#6b7280;">float32 · 飞行器平台包</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <select style="width:100%;padding:5px 8px;border:1px solid #fbbf24;border-radius:4px;font-size:12px;background:#fffbeb;outline:none;">
+                  <option>覆盖</option>
+                  <option selected>跳过</option>
+                  <option>改标识符</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 10px;color:#9ca3af;">3</td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">engineThrust</div>
+                <div style="font-size:11px;color:#6b7280;">float32 · Engine结构体</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <div style="font-weight:500;color:#111827;">发动机推力 (ENGINE_THRUST)</div>
+                <div style="font-size:11px;color:#6b7280;">float64 · 飞行器平台包</div>
+              </td>
+              <td style="padding:8px 10px;">
+                <select style="width:100%;padding:5px 8px;border:1px solid #fbbf24;border-radius:4px;font-size:12px;background:#fffbeb;outline:none;">
+                  <option>覆盖</option>
+                  <option>跳过</option>
+                  <option selected>改标识符</option>
+                </select>
+                <input placeholder="ENGINE_THRUST_V2" style="width:100%;box-sizing:border-box;margin-top:4px;padding:4px 8px;border:1px solid #fbbf24;border-radius:4px;font-size:11px;font-family:monospace;background:#fffbeb;outline:none;" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+

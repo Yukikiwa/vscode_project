@@ -1,0 +1,1 @@
+print('hello world with single quote: it works')

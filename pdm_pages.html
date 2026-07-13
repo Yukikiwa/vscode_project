@@ -1,0 +1,962 @@
+<div id="page-pdm-view" class="page">
+  <div style="display:flex;height:100%;gap:0;">
+    <!-- Left Tree Panel -->
+    <div style="width:260px;min-width:200px;border-right:1px solid #e0e0e0;display:flex;flex-direction:column;background:#fafbfc;">
+      <div style="padding:12px 14px 8px;border-bottom:1px solid #e8eaed;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;font-weight:600;color:#333;">平台视图</span>
+        <button onclick="pdmViewAdd()" style="border:none;background:#1a73e8;color:#fff;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer;">+ 新增</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:6px 0;" id="pdm-view-tree"></div>
+    </div>
+    <!-- Right Detail Panel -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div id="pdm-view-empty" style="flex:1;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;">
+        请在左侧选择一个平台视图
+      </div>
+      <div id="pdm-view-detail" style="display:none;flex:1;overflow-y:auto;padding:20px 24px;">
+        <!-- Detail form header -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <h2 id="pdmv-title" style="margin:0 0 4px;font-size:18px;color:#1a73e8;"></h2>
+            <span id="pdmv-identifier" style="font-size:13px;color:#888;font-family:monospace;"></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="pdmViewEdit()" style="padding:6px 16px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:13px;">编辑</button>
+            <button onclick="pdmViewDelete()" style="padding:6px 16px;border:1px solid #d93025;border-radius:4px;background:#fff;color:#d93025;cursor:pointer;font-size:13px;">删除</button>
+          </div>
+        </div>
+        <!-- Info grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-bottom:20px;background:#f8f9fa;border-radius:6px;padding:14px 16px;">
+          <div><span style="font-size:12px;color:#888;">描述</span><div id="pdmv-desc" style="font-size:13px;color:#333;margin-top:2px;"></div></div>
+          <div><span style="font-size:12px;color:#888;">实现视图</span><div id="pdmv-topic" style="font-size:13px;color:#333;margin-top:2px;font-family:monospace;"></div></div>
+          <div><span style="font-size:12px;color:#888;">创建时间</span><div id="pdmv-created" style="font-size:13px;color:#333;margin-top:2px;"></div></div>
+          <div><span style="font-size:12px;color:#888;">创建人</span><div id="pdmv-owner" style="font-size:13px;color:#333;margin-top:2px;"></div></div>
+        </div>
+        <!-- Tabs -->
+        <div id="pdm-view-tabs" style="border-bottom:2px solid #e8eaed;margin-bottom:0;">
+          <button data-tab-btn="attr" onclick="switchTab('pdm-view-tabs','attr')" style="padding:8px 20px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:#1a73e8;border-bottom:2px solid #1a73e8;margin-bottom:-2px;" class="active">属性</button>
+          <button data-tab-btn="encoding" onclick="switchTab('pdm-view-tabs','encoding')" style="padding:8px 20px;border:none;background:none;cursor:pointer;font-size:13px;color:#555;border-bottom:2px solid transparent;margin-bottom:-2px;">编码结构</button>
+        </div>
+        <!-- 属性 tab -->
+        <div data-tab-pane="attr" style="padding-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:600;color:#333;">属性列表</span>
+            <button onclick="pdmViewAddAttr()" style="padding:4px 12px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:12px;">+ 添加属性</button>
+          </div>
+          <div id="pdmv-attr-table"></div>
+        </div>
+        <!-- 编码结构 tab -->
+        <div data-tab-pane="encoding" style="display:none;padding-top:16px;">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;background:#f8f9fa;border-radius:6px;padding:10px 14px;">
+            <label style="font-size:13px;color:#555;white-space:nowrap;">总字数</label>
+            <input id="pdmv-total-words" type="number" min="0" style="width:100px;padding:5px 8px;border:1px solid #ccc;border-radius:4px;font-size:13px;" placeholder="0" onchange="pdmViewSaveTotalWords(this.value)">
+            <span style="font-size:12px;color:#aaa;">（其余字段只读）</span>
+          </div>
+          <div id="pdmv-encoding-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit modal -->
+  <div id="pdmv-edit-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px 28px 20px;width:480px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <h3 style="margin:0 0 20px;font-size:15px;color:#333;">编辑平台视图</h3>
+      <form id="pdmv-edit-form">
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">名称 <span style="color:#d93025;">*</span></label>
+          <input name="display_name" required style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">标识符 <span style="color:#d93025;">*</span></label>
+          <input name="name" required style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">描述</label>
+          <textarea name="description" rows="3" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">实现视图（Topic）</label>
+          <input name="topic" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">创建人</label>
+          <input name="owner" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:8px;">
+          <button type="button" onclick="closeModal('pdmv-edit-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+          <button type="submit" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ICD Import Modal -->
+  <div id="pdmv-icd-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px;width:520px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <h3 style="margin:0 0 16px;font-size:15px;color:#333;">从ICD导入</h3>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD源项目ID</label>
+        <input id="pdmv-icd-project" placeholder="输入源项目ID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD字段UUID</label>
+        <input id="pdmv-icd-uuid" placeholder="输入字段UUID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:4px;">
+        <button onclick="closeModal('pdmv-icd-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+        <button onclick="pdmViewConfirmIcdImport()" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PDM ENTITY PAGE ═══ -->
+<div id="page-pdm-entity" class="page">
+  <div style="display:flex;height:100%;gap:0;">
+    <!-- Left Tree -->
+    <div style="width:260px;min-width:200px;border-right:1px solid #e0e0e0;display:flex;flex-direction:column;background:#fafbfc;">
+      <div style="padding:12px 14px 8px;border-bottom:1px solid #e8eaed;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;font-weight:600;color:#333;">平台实体</span>
+        <button onclick="pdmEntityAdd()" style="border:none;background:#1a73e8;color:#fff;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer;">+ 新增</button>
+      </div>
+      <div style="padding:8px 10px;border-bottom:1px solid #f0f0f0;">
+        <input id="pdm-entity-search" type="text" placeholder="搜索实体..." oninput="pdmEntitySearch(this.value)"
+          style="width:100%;padding:5px 9px;border:1px solid #ddd;border-radius:4px;font-size:12px;box-sizing:border-box;background:#fff;">
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:6px 0;" id="pdm-entity-tree"></div>
+    </div>
+    <!-- Right Detail -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div id="pdm-entity-empty" style="flex:1;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;">
+        请在左侧选择一个平台实体
+      </div>
+      <div id="pdm-entity-detail" style="display:none;flex:1;overflow-y:auto;padding:20px 24px;">
+        <!-- header -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <h2 id="pdme-title" style="margin:0;font-size:18px;color:#1a73e8;"></h2>
+            <span id="pdme-type-tag" style="padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;"></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="pdmEntityEdit()" style="padding:6px 16px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:13px;">编辑</button>
+            <button onclick="pdmEntityDelete()" style="padding:6px 16px;border:1px solid #d93025;border-radius:4px;background:#fff;color:#d93025;cursor:pointer;font-size:13px;">删除</button>
+          </div>
+        </div>
+        <!-- info grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 20px;margin-bottom:18px;background:#f8f9fa;border-radius:6px;padding:14px 16px;">
+          <div><span style="font-size:12px;color:#888;">标识符</span><div id="pdme-identifier" style="font-size:13px;color:#333;margin-top:2px;font-family:monospace;"></div></div>
+          <div><span style="font-size:12px;color:#888;">来源视图</span><div id="pdme-view" style="font-size:13px;color:#1a73e8;margin-top:2px;cursor:pointer;" onclick="pdmEntityGoView()"></div></div>
+          <div><span style="font-size:12px;color:#888;">字节大小</span><div id="pdme-size" style="font-size:13px;color:#333;margin-top:2px;font-family:monospace;"></div></div>
+          <div style="grid-column:1/-1;"><span style="font-size:12px;color:#888;">描述</span><div id="pdme-desc" style="font-size:13px;color:#333;margin-top:2px;"></div></div>
+        </div>
+        <!-- Union discriminator info (shown only for UNION type) -->
+        <div id="pdme-union-info" style="display:none;margin-bottom:16px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;">
+          <span style="font-size:12px;color:#856404;font-weight:600;">联合体判别字段路径：</span>
+          <span id="pdme-discriminant" style="font-size:13px;font-family:monospace;color:#333;margin-left:8px;"></span>
+          <div id="pdme-variants-row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <!-- Attributes table -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:13px;font-weight:600;color:#333;">属性列表</span>
+          <button onclick="pdmEntityAddField()" style="padding:4px 12px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:12px;">+ 添加字段</button>
+        </div>
+        <div id="pdme-fields-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit entity modal -->
+  <div id="pdme-edit-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px 28px 20px;width:500px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <h3 style="margin:0 0 20px;font-size:15px;color:#333;">编辑平台实体</h3>
+      <form id="pdme-edit-form">
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">名称 <span style="color:#d93025;">*</span></label>
+          <input name="display_name" required style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">标识符 <span style="color:#d93025;">*</span></label>
+          <input name="name" required style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">实体类型</label>
+          <select name="type" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+            <option value="NORMAL">NORMAL — 普通结构体</option>
+            <option value="ARRAY">ARRAY — 数组类型</option>
+            <option value="UNION">UNION — 联合体</option>
+            <option value="UNION_VARIANT">UNION_VARIANT — 联合体变体</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">描述</label>
+          <textarea name="description" rows="3" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:8px;">
+          <button type="button" onclick="closeModal('pdme-edit-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+          <button type="submit" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ICD Import for entity -->
+  <div id="pdme-icd-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px;width:520px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <h3 style="margin:0 0 16px;font-size:15px;color:#333;">从ICD导入实体</h3>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD源项目ID</label>
+        <input id="pdme-icd-project" placeholder="输入源项目ID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD字段UUID</label>
+        <input id="pdme-icd-uuid" placeholder="输入字段UUID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div id="pdme-icd-xref" style="background:#f8f9fa;border-radius:4px;padding:10px 14px;margin-bottom:14px;display:none;">
+        <div style="font-size:12px;color:#888;margin-bottom:6px;">跨服务引用信息</div>
+        <div style="font-size:13px;font-family:monospace;color:#333;">
+          <div>source_project_id: <span id="pdme-icd-xref-proj" style="color:#1a73e8;"></span></div>
+          <div>icd_field_uuid: <span id="pdme-icd-xref-uuid" style="color:#1a73e8;"></span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button onclick="closeModal('pdme-icd-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+        <button onclick="pdmEntityConfirmIcdImport()" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ PDM IDL PAGE ═══ -->
+<div id="page-pdm-idl" class="page">
+  <div style="display:flex;height:100%;gap:0;">
+    <!-- Left Tree -->
+    <div style="width:260px;min-width:200px;border-right:1px solid #e0e0e0;display:flex;flex-direction:column;background:#fafbfc;">
+      <div style="padding:12px 14px 8px;border-bottom:1px solid #e8eaed;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;font-weight:600;color:#333;">平台IDL</span>
+        <button onclick="pdmIdlAdd()" style="border:none;background:#1a73e8;color:#fff;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer;">+ 新增</button>
+      </div>
+      <div style="padding:8px 10px;border-bottom:1px solid #f0f0f0;">
+        <input id="pdm-idl-search" type="text" placeholder="搜索IDL..." oninput="pdmIdlSearch(this.value)"
+          style="width:100%;padding:5px 9px;border:1px solid #ddd;border-radius:4px;font-size:12px;box-sizing:border-box;background:#fff;">
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:6px 0;" id="pdm-idl-tree"></div>
+    </div>
+    <!-- Right Detail -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div id="pdm-idl-empty" style="flex:1;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;">
+        请在左侧选择一个IDL定义
+      </div>
+      <div id="pdm-idl-detail" style="display:none;flex:1;overflow-y:auto;padding:20px 24px;">
+        <!-- header -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <h2 id="pdmi-title" style="margin:0 0 3px;font-size:18px;color:#1a73e8;"></h2>
+            <span id="pdmi-identifier" style="font-size:13px;color:#888;font-family:monospace;"></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="pdmIdlEdit()" style="padding:6px 16px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:13px;">编辑</button>
+            <button onclick="pdmIdlDelete()" style="padding:6px 16px;border:1px solid #d93025;border-radius:4px;background:#fff;color:#d93025;cursor:pointer;font-size:13px;">删除</button>
+          </div>
+        </div>
+        <!-- Axis config form (坐标轴配置) -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:16px 18px;margin-bottom:18px;">
+          <div style="font-size:13px;font-weight:600;color:#555;margin-bottom:14px;display:flex;align-items:center;gap:6px;">
+            <span style="width:3px;height:14px;background:#1a73e8;border-radius:2px;display:inline-block;"></span>
+            坐标轴配置
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;">
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">测量量</label>
+              <div id="pdmi-measurement-link" style="font-size:13px;color:#1a73e8;text-decoration:underline;cursor:pointer;padding:6px 0;" onclick="pdmIdlGoMeasurement()">—</div>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">平台数据类型</label>
+              <div id="pdmi-datatype-display" style="font-size:13px;font-family:monospace;color:#333;padding:6px 0;"></div>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">来源实体</label>
+              <div id="pdmi-entity-link" style="font-size:13px;color:#1a73e8;text-decoration:underline;cursor:pointer;padding:6px 0;" onclick="pdmIdlGoEntity()">—</div>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">序列化格式</label>
+              <div id="pdmi-serialization" style="font-size:13px;font-family:monospace;color:#333;padding:6px 0;"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Cross-service reference (跨服务引用) -->
+        <div id="pdmi-xref-block" style="display:none;margin-bottom:18px;background:#e8f0fe;border:1px solid #4285f4;border-radius:6px;padding:12px 16px;">
+          <div style="font-size:12px;color:#1a73e8;font-weight:600;margin-bottom:8px;">跨服务引用</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;font-family:monospace;">
+            <div><span style="color:#666;">source_project_id:</span> <span id="pdmi-xref-proj" style="color:#333;"></span></div>
+            <div><span style="color:#666;">icd_field_uuid:</span> <span id="pdmi-xref-uuid" style="color:#333;word-break:break-all;"></span></div>
+          </div>
+        </div>
+        <!-- Enum values table (shown only for ENUM_TYPE) -->
+        <div id="pdmi-enum-block" style="display:none;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:600;color:#333;">枚举编码值</span>
+            <button onclick="pdmIdlAddEnum()" style="padding:4px 12px;border:1px solid #1a73e8;border-radius:4px;background:#fff;color:#1a73e8;cursor:pointer;font-size:12px;">+ 添加枚举项</button>
+          </div>
+          <div id="pdmi-enum-table"></div>
+        </div>
+        <!-- IDL Source code viewer -->
+        <div style="margin-bottom:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:600;color:#333;">IDL源码</span>
+            <button onclick="pdmIdlCopyText()" style="padding:3px 10px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#555;cursor:pointer;font-size:12px;">复制</button>
+          </div>
+          <pre id="pdmi-idl-source" style="background:#1e1e2e;color:#cdd6f4;border-radius:6px;padding:16px;font-size:12px;line-height:1.6;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-word;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit IDL modal -->
+  <div id="pdmi-edit-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px 28px 20px;width:560px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);max-height:90vh;overflow-y:auto;">
+      <h3 style="margin:0 0 20px;font-size:15px;color:#333;">编辑平台IDL</h3>
+      <form id="pdmi-edit-form">
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">名称 <span style="color:#d93025;">*</span></label>
+          <input name="entity_name" required style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">标识符（实体名）</label>
+          <input name="entity_id" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">平台数据类型 <span style="color:#d93025;">*</span></label>
+          <select name="platform_type" id="pdmi-edit-platform-type" onchange="pdmIdlEditTypeChange(this.value)"
+            style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+            <option value="">-- 选择类型 --</option>
+            <option value="INT8">INT8</option>
+            <option value="INT16">INT16</option>
+            <option value="INT32">INT32</option>
+            <option value="INT64">INT64</option>
+            <option value="UINT8">UINT8</option>
+            <option value="UINT16">UINT16</option>
+            <option value="UINT32">UINT32</option>
+            <option value="UINT64">UINT64</option>
+            <option value="FLOAT">FLOAT</option>
+            <option value="DOUBLE">DOUBLE</option>
+            <option value="CHAR8">CHAR8</option>
+            <option value="CHAR8_ARRAY">CHAR8_ARRAY</option>
+            <option value="ENUM_TYPE">ENUM_TYPE</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">平台</label>
+          <select name="platform" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+            <option value="DDS">DDS</option>
+            <option value="Protobuf">Protobuf</option>
+            <option value="ROS2">ROS2</option>
+            <option value="C_Struct">C_Struct</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">序列化格式</label>
+          <input name="serialization" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <!-- Enum editor — shown only when ENUM_TYPE is selected -->
+        <div id="pdmi-edit-enum-section" style="display:none;margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:6px;">枚举编码值（label / value）</label>
+          <div id="pdmi-edit-enum-rows" style="border:1px solid #e8eaed;border-radius:4px;overflow:hidden;"></div>
+          <button type="button" onclick="pdmIdlEditAddEnumRow()" style="margin-top:6px;padding:4px 12px;border:1px solid #ccc;border-radius:4px;background:#f8f9fa;cursor:pointer;font-size:12px;">+ 添加枚举项</button>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">IDL源码</label>
+          <textarea name="idl_text" rows="6" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:12px;resize:vertical;box-sizing:border-box;font-family:monospace;"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:8px;">
+          <button type="button" onclick="closeModal('pdmi-edit-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+          <button type="submit" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ICD Import for IDL -->
+  <div id="pdmi-icd-modal" style="display:none;">
+    <div style="background:#fff;border-radius:8px;padding:28px;width:520px;max-width:96vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <h3 style="margin:0 0 16px;font-size:15px;color:#333;">从ICD导入IDL</h3>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD源项目ID</label>
+        <input id="pdmi-icd-project" placeholder="输入源项目ID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:#666;margin-bottom:4px;">ICD字段UUID</label>
+        <input id="pdmi-icd-uuid" placeholder="输入字段UUID..." style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;">
+      </div>
+      <div style="background:#e8f0fe;border-radius:4px;padding:10px 14px;margin-bottom:14px;">
+        <div style="font-size:12px;color:#1a73e8;font-weight:600;margin-bottom:4px;">导入后将自动填充跨服务引用信息</div>
+        <div style="font-size:12px;color:#555;">source_project_id 和 icd_field_uuid 将被记录在IDL定义中。</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button onclick="closeModal('pdmi-icd-modal')" style="padding:7px 18px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+        <button onclick="pdmIdlConfirmIcdImport()" style="padding:7px 18px;border:none;border-radius:4px;background:#1a73e8;color:#fff;cursor:pointer;font-size:13px;">导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ─── PDM View Page ────────────────────────────────────────────────────────────
+  var _pdmvSelected = null;
+
+  function pdmViewBuildTree() {
+    var views = (window.DD && window.DD.pdmViews) || [];
+    var entities = (window.DD && window.DD.pdmEntities) || [];
+    var treeData = views.map(function(v) {
+      return {
+        id: v.id,
+        label: v.display_name || v.name,
+        type: 'view',
+        _raw: v,
+        children: entities.filter(function(e) { return e.view_id === v.id; }).map(function(e) {
+          return { id: e.id, label: e.display_name || e.name, type: 'viewEntity', _raw: e };
+        })
+      };
+    });
+    renderTree(treeData, 'pdm-view-tree', {
+      expandAll: true,
+      icons: { view: '📋', viewEntity: '🔷', folder: '📁', file: '📄' },
+      onSelect: function(node) {
+        if (node.type === 'view') pdmViewShow(node._raw);
+      },
+      onContextMenu: function(node, x, y) {
+        showContextMenu([
+          { icon: '➕', label: '新增视图', action: pdmViewAdd },
+          { icon: '📥', label: '从ICD导入', action: function() { _pdmvSelected = node._raw; openModal('pdmv-icd-modal'); } },
+          'separator',
+          { icon: '🗑️', label: '删除', danger: true, action: function() { if(node.type==='view') pdmViewDeleteById(node.id); } }
+        ], x, y);
+      }
+    });
+  }
+
+  function pdmViewShow(v) {
+    _pdmvSelected = v;
+    document.getElementById('pdm-view-empty').style.display = 'none';
+    document.getElementById('pdm-view-detail').style.display = 'block';
+    document.getElementById('pdmv-title').textContent = v.display_name || v.name;
+    document.getElementById('pdmv-identifier').textContent = v.name || '';
+    document.getElementById('pdmv-desc').textContent = v.description || '—';
+    document.getElementById('pdmv-topic').textContent = v.topic || '—';
+    document.getElementById('pdmv-created').textContent = v.created_at || '—';
+    document.getElementById('pdmv-owner').textContent = v.owner || '—';
+    // activate first tab
+    switchTab('pdm-view-tabs', 'attr');
+    pdmViewRenderAttrTable(v);
+    pdmViewRenderEncodingTable(v);
+  }
+
+  function pdmViewRenderAttrTable(v) {
+    var entities = (window.DD.pdmEntities || []).filter(function(e) { return e.view_id === v.id; });
+    var cols = [
+      { key: 'seq', label: '序号', width: '50px' },
+      { key: 'display_name', label: '名称' },
+      { key: 'name', label: '标识符', render: function(val) { return '<code style="background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:12px;">' + (val||'') + '</code>'; } },
+      { key: 'type', label: '类型', render: function(val) { return pdmeTypeBadge(val); } },
+      { key: 'pdm_model', label: '投射模型', render: function(val) { return val ? '<span style="color:#1a73e8;">' + val + '</span>' : '<span style="color:#aaa;">—</span>'; } },
+      { key: 'ops', label: '操作', render: function(val, row) {
+        return '<span style="color:#1a73e8;cursor:pointer;margin-right:8px;" onclick="pdmViewAttrEdit(\'' + row.id + '\')">编辑</span>' +
+               '<span style="color:#d93025;cursor:pointer;" onclick="pdmViewAttrDelete(\'' + row.id + '\')">删除</span>';
+      }}
+    ];
+    var rows = entities.map(function(e, i) {
+      return Object.assign({ seq: i + 1, ops: '', pdm_model: e.element_type || null }, e);
+    });
+    renderTable(cols, rows, 'pdmv-attr-table');
+  }
+
+  function pdmViewRenderEncodingTable(v) {
+    var totalWordsEl = document.getElementById('pdmv-total-words');
+    if (v._totalWords !== undefined) totalWordsEl.value = v._totalWords;
+    else totalWordsEl.value = '';
+
+    var entities = (window.DD.pdmEntities || []).filter(function(e) { return e.view_id === v.id; });
+    var cols = [
+      { key: 'seq', label: '序号', width: '50px' },
+      { key: 'display_name', label: '名称' },
+      { key: 'start_word', label: '起始字', render: function(val) { return '<span style="font-family:monospace;">' + (val !== undefined ? val : '—') + '</span>'; } },
+      { key: 'start_bit', label: '起始位', render: function(val) { return '<span style="font-family:monospace;">' + (val !== undefined ? val : '—') + '</span>'; } },
+      { key: 'bit_count', label: '位数', render: function(val) { return '<span style="font-family:monospace;">' + (val !== undefined ? val : '—') + '</span>'; } }
+    ];
+    var bitOffset = 0;
+    var rows = entities.map(function(e, i) {
+      var bits = (e.size_bytes || 0) * 8;
+      var row = {
+        seq: i + 1,
+        display_name: e.display_name || e.name,
+        start_word: Math.floor(bitOffset / 16),
+        start_bit: bitOffset % 16,
+        bit_count: bits
+      };
+      bitOffset += bits;
+      return row;
+    });
+    renderTable(cols, rows, 'pdmv-encoding-table');
+  }
+
+  window.pdmViewAdd = function() {
+    var name = prompt('请输入新视图名称：');
+    if (!name) return;
+    var id = 'pdmv_' + Date.now();
+    var v = { id: id, name: name.replace(/\s+/g,'_'), display_name: name, description: '', topic: '', created_at: new Date().toISOString().slice(0,10), owner: '当前用户' };
+    window.DD.pdmViews.push(v);
+    pdmViewBuildTree();
+    pdmViewShow(v);
+    showNotif('视图 "' + name + '" 已创建', 'success');
+  };
+
+  window.pdmViewEdit = function() {
+    if (!_pdmvSelected) return;
+    setFormData('pdmv-edit-form', _pdmvSelected);
+    document.getElementById('pdmv-edit-form').onsubmit = function(e) {
+      e.preventDefault();
+      var data = getFormData('pdmv-edit-form');
+      Object.assign(_pdmvSelected, data);
+      pdmViewBuildTree();
+      pdmViewShow(_pdmvSelected);
+      closeModal('pdmv-edit-modal');
+      showNotif('已保存', 'success');
+    };
+    openModal('pdmv-edit-modal');
+  };
+
+  window.pdmViewDelete = function() {
+    if (!_pdmvSelected) return;
+    pdmViewDeleteById(_pdmvSelected.id);
+  };
+
+  function pdmViewDeleteById(id) {
+    if (!confirm('确认删除此视图及其所有实体引用？')) return;
+    window.DD.pdmViews = window.DD.pdmViews.filter(function(v) { return v.id !== id; });
+    _pdmvSelected = null;
+    document.getElementById('pdm-view-empty').style.display = '';
+    document.getElementById('pdm-view-detail').style.display = 'none';
+    pdmViewBuildTree();
+    showNotif('已删除', 'warning');
+  }
+
+  window.pdmViewAddAttr = function() { showNotif('请在平台实体页面添加字段', 'info'); };
+
+  window.pdmViewAttrEdit = function(id) { showNotif('实体 ' + id + ' 编辑：请前往平台实体页面', 'info'); };
+  window.pdmViewAttrDelete = function(id) {
+    if (!confirm('确认移除此属性引用？')) return;
+    showNotif('属性引用已移除', 'warning');
+  };
+
+  window.pdmViewSaveTotalWords = function(val) {
+    if (_pdmvSelected) {
+      _pdmvSelected._totalWords = parseInt(val) || 0;
+      showNotif('总字数已更新', 'success');
+    }
+  };
+
+  window.pdmViewConfirmIcdImport = function() {
+    var proj = document.getElementById('pdmv-icd-project').value.trim();
+    var uuid = document.getElementById('pdmv-icd-uuid').value.trim();
+    if (!proj || !uuid) { showNotif('请填写完整的ICD信息', 'error'); return; }
+    closeModal('pdmv-icd-modal');
+    showNotif('已从ICD [' + proj + '] 导入字段 ' + uuid, 'success');
+  };
+
+  // ─── PDM Entity Page ──────────────────────────────────────────────────────────
+  var _pdmeSelected = null;
+
+  var ENTITY_TYPE_STYLE = {
+    NORMAL:        { bg: '#e8eaed', color: '#444' },
+    ARRAY:         { bg: '#e8d5f8', color: '#6b21a8' },
+    UNION:         { bg: '#fde8e8', color: '#b91c1c' },
+    UNION_VARIANT: { bg: '#fef3e2', color: '#c2410c' }
+  };
+
+  function pdmeTypeBadge(type) {
+    var s = ENTITY_TYPE_STYLE[type] || { bg: '#e8eaed', color: '#444' };
+    return '<span style="background:' + s.bg + ';color:' + s.color + ';padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;">' + (type || '—') + '</span>';
+  }
+  window.pdmeTypeBadge = pdmeTypeBadge;
+
+  function pdmEntityBuildTree(filter) {
+    var views = (window.DD && window.DD.pdmViews) || [];
+    var entities = (window.DD && window.DD.pdmEntities) || [];
+    if (filter) {
+      filter = filter.toLowerCase();
+      entities = entities.filter(function(e) {
+        return (e.name||'').toLowerCase().includes(filter) || (e.display_name||'').toLowerCase().includes(filter);
+      });
+    }
+    var treeData = views.map(function(v) {
+      var children = entities.filter(function(e) { return e.view_id === v.id; }).map(function(e) {
+        return { id: e.id, label: e.display_name || e.name, type: e.type, _raw: e };
+      });
+      return { id: v.id, label: v.display_name || v.name, type: 'viewGroup', _raw: v, children: children };
+    });
+    renderTree(treeData, 'pdm-entity-tree', {
+      expandAll: true,
+      icons: { viewGroup: '📋', NORMAL: '🔷', ARRAY: '🔶', UNION: '🔴', UNION_VARIANT: '🟠', folder: '📁', file: '📄' },
+      onSelect: function(node) {
+        if (node.type !== 'viewGroup') pdmEntityShow(node._raw);
+      },
+      onContextMenu: function(node, x, y) {
+        showContextMenu([
+          { icon: '➕', label: '新增实体', action: pdmEntityAdd },
+          { icon: '📥', label: '从ICD导入', action: function() { openModal('pdme-icd-modal'); } },
+          'separator',
+          { icon: '🗑️', label: '删除', danger: true, disabled: node.type === 'viewGroup',
+            action: function() { if (node.type !== 'viewGroup') pdmEntityDeleteById(node.id); } }
+        ], x, y);
+      }
+    });
+  }
+
+  function pdmEntityShow(e) {
+    _pdmeSelected = e;
+    document.getElementById('pdm-entity-empty').style.display = 'none';
+    document.getElementById('pdm-entity-detail').style.display = 'block';
+    document.getElementById('pdme-title').textContent = e.display_name || e.name;
+    document.getElementById('pdme-identifier').textContent = e.name || '';
+    var tagEl = document.getElementById('pdme-type-tag');
+    tagEl.innerHTML = pdmeTypeBadge(e.type);
+    var view = (window.DD.pdmViews || []).find(function(v) { return v.id === e.view_id; });
+    document.getElementById('pdme-view').textContent = view ? (view.display_name || view.name) : '—';
+    document.getElementById('pdme-size').textContent = e.size_bytes ? e.size_bytes + ' bytes' : '—';
+    document.getElementById('pdme-desc').textContent = e.description || '—';
+    // union info
+    var unionBlock = document.getElementById('pdme-union-info');
+    if (e.type === 'UNION') {
+      unionBlock.style.display = 'block';
+      document.getElementById('pdme-discriminant').textContent = e.discriminant_field || '—';
+      var varRow = document.getElementById('pdme-variants-row');
+      varRow.innerHTML = (e.variants || []).map(function(vn) {
+        return '<span style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:2px 8px;font-size:12px;font-family:monospace;color:#333;">' + vn + '</span>';
+      }).join('');
+    } else {
+      unionBlock.style.display = 'none';
+    }
+    // fields table
+    pdmEntityRenderFieldsTable(e);
+  }
+
+  function pdmEntityRenderFieldsTable(e) {
+    var cols = [
+      { key: 'seq', label: '序号', width: '50px' },
+      { key: 'name', label: '名称', render: function(val) { return '<code style="background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:12px;">' + (val||'') + '</code>'; } },
+      { key: 'name', label: '标识符', render: function(val) { return val || '—'; } },
+      { key: 'type', label: '类型', render: function(val) {
+        return '<span style="font-family:monospace;color:#6b21a8;font-size:12px;">' + (val||'—') + '</span>';
+      }},
+      { key: 'entity_src', label: '来源模型', render: function(val) {
+        return val ? '<span style="color:#1a73e8;cursor:pointer;">' + val + '</span>' : '<span style="color:#aaa;">—</span>';
+      }},
+      { key: 'ops', label: '操作', render: function(val, row) {
+        return '<span style="color:#1a73e8;cursor:pointer;margin-right:8px;" onclick="pdmEntityFieldEdit(\'' + (row.name||'') + '\')">编辑</span>' +
+               '<span style="color:#d93025;cursor:pointer;" onclick="pdmEntityFieldDelete(\'' + (row.name||'') + '\')">删除</span>';
+      }}
+    ];
+    var rows = (e.fields || []).map(function(f, i) {
+      return Object.assign({ seq: i + 1, ops: '', entity_src: null }, f);
+    });
+    renderTable(cols, rows, 'pdme-fields-table');
+  }
+
+  window.pdmEntityAdd = function() {
+    var views = window.DD.pdmViews || [];
+    if (!views.length) { showNotif('请先创建平台视图', 'warning'); return; }
+    var name = prompt('请输入实体名称：');
+    if (!name) return;
+    var id = 'pdme_' + Date.now();
+    var e = { id: id, name: name.replace(/\s+/g,'_'), display_name: name, type: 'NORMAL',
+               view_id: views[0].id, description: '', field_count: 0, size_bytes: 0, fields: [] };
+    window.DD.pdmEntities.push(e);
+    pdmEntityBuildTree();
+    pdmEntityShow(e);
+    showNotif('实体 "' + name + '" 已创建', 'success');
+  };
+
+  window.pdmEntitySearch = function(val) { pdmEntityBuildTree(val); };
+
+  window.pdmEntityEdit = function() {
+    if (!_pdmeSelected) return;
+    setFormData('pdme-edit-form', _pdmeSelected);
+    document.getElementById('pdme-edit-form').onsubmit = function(ev) {
+      ev.preventDefault();
+      var data = getFormData('pdme-edit-form');
+      Object.assign(_pdmeSelected, data);
+      pdmEntityBuildTree();
+      pdmEntityShow(_pdmeSelected);
+      closeModal('pdme-edit-modal');
+      showNotif('已保存', 'success');
+    };
+    openModal('pdme-edit-modal');
+  };
+
+  window.pdmEntityDelete = function() {
+    if (!_pdmeSelected) return;
+    pdmEntityDeleteById(_pdmeSelected.id);
+  };
+
+  function pdmEntityDeleteById(id) {
+    if (!confirm('确认删除此实体？')) return;
+    window.DD.pdmEntities = window.DD.pdmEntities.filter(function(e) { return e.id !== id; });
+    _pdmeSelected = null;
+    document.getElementById('pdm-entity-empty').style.display = '';
+    document.getElementById('pdm-entity-detail').style.display = 'none';
+    pdmEntityBuildTree();
+    showNotif('已删除', 'warning');
+  }
+
+  window.pdmEntityGoView = function() {
+    if (_pdmeSelected && _pdmeSelected.view_id) {
+      var view = (window.DD.pdmViews || []).find(function(v) { return v.id === _pdmeSelected.view_id; });
+      if (view) { nav('page-pdm-view'); }
+    }
+  };
+
+  window.pdmEntityAddField = function() {
+    if (!_pdmeSelected) return;
+    var fname = prompt('字段名称（标识符）：');
+    if (!fname) return;
+    var ftype = prompt('字段类型（如 uint8, float, double）：', 'uint8');
+    if (!ftype) return;
+    if (!_pdmeSelected.fields) _pdmeSelected.fields = [];
+    _pdmeSelected.fields.push({ name: fname, type: ftype, offset: 0, size: 1, description: '' });
+    pdmEntityRenderFieldsTable(_pdmeSelected);
+    showNotif('字段已添加', 'success');
+  };
+
+  window.pdmEntityFieldEdit = function(name) { showNotif('字段 "' + name + '" 编辑（原型占位）', 'info'); };
+  window.pdmEntityFieldDelete = function(name) {
+    if (!_pdmeSelected || !confirm('确认删除字段 "' + name + '"？')) return;
+    _pdmeSelected.fields = (_pdmeSelected.fields || []).filter(function(f) { return f.name !== name; });
+    pdmEntityRenderFieldsTable(_pdmeSelected);
+    showNotif('字段已删除', 'warning');
+  };
+
+  window.pdmEntityConfirmIcdImport = function() {
+    var proj = document.getElementById('pdme-icd-project').value.trim();
+    var uuid = document.getElementById('pdme-icd-uuid').value.trim();
+    if (!proj || !uuid) { showNotif('请填写完整的ICD信息', 'error'); return; }
+    var xrefBlock = document.getElementById('pdme-icd-xref');
+    xrefBlock.style.display = 'block';
+    document.getElementById('pdme-icd-xref-proj').textContent = proj;
+    document.getElementById('pdme-icd-xref-uuid').textContent = uuid;
+    closeModal('pdme-icd-modal');
+    showNotif('已从ICD [' + proj + '] 导入字段 ' + uuid, 'success');
+  };
+
+  // ─── PDM IDL Page ─────────────────────────────────────────────────────────────
+  var _pdmiSelected = null;
+  var _pdmiEnumRows = [];
+
+  function pdmIdlBuildTree(filter) {
+    var entities = (window.DD && window.DD.pdmEntities) || [];
+    var idls = (window.DD && window.DD.pdmIdls) || [];
+    if (filter) {
+      filter = filter.toLowerCase();
+      idls = idls.filter(function(i) {
+        return (i.entity_name||'').toLowerCase().includes(filter) || (i.platform||'').toLowerCase().includes(filter);
+      });
+    }
+    // group by entity
+    var entityMap = {};
+    idls.forEach(function(idl) {
+      var key = idl.entity_id || idl.entity_name;
+      if (!entityMap[key]) entityMap[key] = { id: key, label: idl.entity_name, type: 'idlGroup', children: [] };
+      entityMap[key].children.push({
+        id: idl.id,
+        label: idl.platform + ' · ' + idl.platform_type,
+        type: 'idlDef',
+        _raw: idl
+      });
+    });
+    var treeData = Object.values(entityMap);
+    renderTree(treeData, 'pdm-idl-tree', {
+      expandAll: true,
+      icons: { idlGroup: '🔷', idlDef: '📜', folder: '📁', file: '📄' },
+      onSelect: function(node) {
+        if (node.type === 'idlDef') pdmIdlShow(node._raw);
+      },
+      onContextMenu: function(node, x, y) {
+        showContextMenu([
+          { icon: '➕', label: '新增IDL定义', action: pdmIdlAdd },
+          { icon: '📥', label: '从ICD导入', action: function() { openModal('pdmi-icd-modal'); } },
+          'separator',
+          { icon: '🗑️', label: '删除', danger: true, disabled: node.type === 'idlGroup',
+            action: function() { if (node.type === 'idlDef') pdmIdlDeleteById(node.id); } }
+        ], x, y);
+      }
+    });
+  }
+
+  function pdmIdlShow(idl) {
+    _pdmiSelected = idl;
+    document.getElementById('pdm-idl-empty').style.display = 'none';
+    document.getElementById('pdm-idl-detail').style.display = 'block';
+    document.getElementById('pdmi-title').textContent = idl.entity_name + ' [' + idl.platform + ']';
+    document.getElementById('pdmi-identifier').textContent = idl.platform_type || '';
+    document.getElementById('pdmi-datatype-display').textContent = idl.platform_type || '—';
+    document.getElementById('pdmi-serialization').textContent = idl.serialization || '—';
+    var entity = (window.DD.pdmEntities || []).find(function(e) { return e.id === idl.entity_id; });
+    document.getElementById('pdmi-entity-link').textContent = entity ? (entity.display_name || entity.name) : idl.entity_name;
+    document.getElementById('pdmi-measurement-link').textContent = idl._measurement || '—';
+    // cross-service ref
+    var xrefBlock = document.getElementById('pdmi-xref-block');
+    if (idl.source_project_id && idl.icd_field_uuid) {
+      xrefBlock.style.display = 'block';
+      document.getElementById('pdmi-xref-proj').textContent = idl.source_project_id;
+      document.getElementById('pdmi-xref-uuid').textContent = idl.icd_field_uuid;
+    } else {
+      xrefBlock.style.display = 'none';
+    }
+    // enum block
+    var enumBlock = document.getElementById('pdmi-enum-block');
+    if (idl._enumValues && idl._enumValues.length) {
+      enumBlock.style.display = 'block';
+      renderTable(
+        [{ key: 'seq', label: '序号', width: '50px' }, { key: 'label', label: '标签' }, { key: 'value', label: '编码值' }],
+        idl._enumValues.map(function(r, i) { return Object.assign({ seq: i + 1 }, r); }),
+        'pdmi-enum-table'
+      );
+    } else {
+      enumBlock.style.display = 'none';
+    }
+    // source
+    document.getElementById('pdmi-idl-source').textContent = idl.idl_text || '';
+  }
+
+  window.pdmIdlAdd = function() {
+    var name = prompt('请输入实体名称：');
+    if (!name) return;
+    var id = 'pdmi_' + Date.now();
+    var idl = { id: id, entity_id: '', entity_name: name, platform: 'DDS', platform_type: 'INT32',
+                idl_text: '// 请编辑IDL源码', serialization: 'CDR', version: '1.0', generated_at: new Date().toISOString().slice(0,10) };
+    window.DD.pdmIdls.push(idl);
+    pdmIdlBuildTree();
+    pdmIdlShow(idl);
+    showNotif('IDL定义 "' + name + '" 已创建', 'success');
+  };
+
+  window.pdmIdlSearch = function(val) { pdmIdlBuildTree(val); };
+
+  window.pdmIdlEdit = function() {
+    if (!_pdmiSelected) return;
+    setFormData('pdmi-edit-form', _pdmiSelected);
+    var sel = document.getElementById('pdmi-edit-platform-type');
+    // check if it's one of the known primitive types
+    var knownTypes = ['INT8','INT16','INT32','INT64','UINT8','UINT16','UINT32','UINT64','FLOAT','DOUBLE','CHAR8','CHAR8_ARRAY','ENUM_TYPE'];
+    if (knownTypes.includes(_pdmiSelected.platform_type)) sel.value = _pdmiSelected.platform_type;
+    else sel.value = '';
+    pdmIdlEditTypeChange(sel.value);
+    _pdmiEnumRows = (_pdmiSelected._enumValues || []).slice();
+    pdmIdlRenderEditEnumRows();
+    document.getElementById('pdmi-edit-form').onsubmit = function(ev) {
+      ev.preventDefault();
+      var data = getFormData('pdmi-edit-form');
+      Object.assign(_pdmiSelected, data);
+      if (_pdmiSelected.platform_type === 'ENUM_TYPE') _pdmiSelected._enumValues = _pdmiEnumRows.slice();
+      pdmIdlBuildTree();
+      pdmIdlShow(_pdmiSelected);
+      closeModal('pdmi-edit-modal');
+      showNotif('已保存', 'success');
+    };
+    openModal('pdmi-edit-modal');
+  };
+
+  window.pdmIdlEditTypeChange = function(val) {
+    var enumSec = document.getElementById('pdmi-edit-enum-section');
+    if (enumSec) enumSec.style.display = val === 'ENUM_TYPE' ? 'block' : 'none';
+  };
+
+  window.pdmIdlEditAddEnumRow = function() {
+    _pdmiEnumRows.push({ label: '', value: '' });
+    pdmIdlRenderEditEnumRows();
+  };
+
+  function pdmIdlRenderEditEnumRows() {
+    var container = document.getElementById('pdmi-edit-enum-rows');
+    if (!container) return;
+    container.innerHTML = '';
+    _pdmiEnumRows.forEach(function(row, i) {
+      var div = document.createElement('div');
+      div.style.cssText = 'display:flex;gap:0;border-bottom:1px solid #f0f0f0;';
+      div.innerHTML = '<input value="' + (row.label||'') + '" placeholder="标签" style="flex:1;padding:6px 8px;border:none;border-right:1px solid #f0f0f0;font-size:12px;outline:none;" oninput="_pdmiEnumRows[' + i + '].label=this.value">' +
+        '<input value="' + (row.value||'') + '" placeholder="值" style="width:80px;padding:6px 8px;border:none;border-right:1px solid #f0f0f0;font-size:12px;font-family:monospace;outline:none;" oninput="_pdmiEnumRows[' + i + '].value=this.value">' +
+        '<button type="button" onclick="_pdmiEnumRows.splice(' + i + ',1);pdmIdlRenderEditEnumRows();" style="padding:6px 10px;border:none;background:#fff;color:#d93025;cursor:pointer;font-size:14px;">✕</button>';
+      container.appendChild(div);
+    });
+  }
+
+  window.pdmIdlDelete = function() {
+    if (!_pdmiSelected) return;
+    pdmIdlDeleteById(_pdmiSelected.id);
+  };
+
+  function pdmIdlDeleteById(id) {
+    if (!confirm('确认删除此IDL定义？')) return;
+    window.DD.pdmIdls = window.DD.pdmIdls.filter(function(i) { return i.id !== id; });
+    _pdmiSelected = null;
+    document.getElementById('pdm-idl-empty').style.display = '';
+    document.getElementById('pdm-idl-detail').style.display = 'none';
+    pdmIdlBuildTree();
+    showNotif('已删除', 'warning');
+  }
+
+  window.pdmIdlGoMeasurement = function() { showNotif('跳转到LDM测量（原型占位）', 'info'); };
+  window.pdmIdlGoEntity = function() {
+    if (_pdmiSelected) { nav('page-pdm-entity'); }
+  };
+
+  window.pdmIdlAddEnum = function() {
+    if (!_pdmiSelected) return;
+    if (!_pdmiSelected._enumValues) _pdmiSelected._enumValues = [];
+    var label = prompt('枚举标签：');
+    if (!label) return;
+    var val = prompt('编码值：', String(_pdmiSelected._enumValues.length));
+    _pdmiSelected._enumValues.push({ label: label, value: val });
+    pdmIdlShow(_pdmiSelected);
+    showNotif('枚举项已添加', 'success');
+  };
+
+  window.pdmIdlCopyText = function() {
+    if (!_pdmiSelected) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(_pdmiSelected.idl_text || '').then(function() { showNotif('已复制到剪贴板', 'success'); });
+    } else {
+      showNotif('复制失败：浏览器不支持', 'error');
+    }
+  };
+
+  window.pdmIdlConfirmIcdImport = function() {
+    var proj = document.getElementById('pdmi-icd-project').value.trim();
+    var uuid = document.getElementById('pdmi-icd-uuid').value.trim();
+    if (!proj || !uuid) { showNotif('请填写完整的ICD信息', 'error'); return; }
+    if (_pdmiSelected) {
+      _pdmiSelected.source_project_id = proj;
+      _pdmiSelected.icd_field_uuid = uuid;
+      pdmIdlShow(_pdmiSelected);
+    }
+    closeModal('pdmi-icd-modal');
+    showNotif('跨服务引用已记录', 'success');
+  };
+
+  // ─── Init on load ─────────────────────────────────────────────────────────────
+  function pdmPagesInit() {
+    if (typeof generateMockData === 'function' && (!window.DD.pdmViews || !window.DD.pdmViews.length)) {
+      generateMockData();
+    }
+    pdmViewBuildTree();
+    pdmEntityBuildTree();
+    pdmIdlBuildTree();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pdmPagesInit);
+  } else {
+    pdmPagesInit();
+  }
+})();
+</script>

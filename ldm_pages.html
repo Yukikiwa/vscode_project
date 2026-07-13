@@ -1,0 +1,1931 @@
+<!-- LDM (Logical Data Model) Pages - Four <div id="page-ldm-*"> sections -->
+<!-- Designed to match Nexus Workbench prototype UI patterns -->
+<style>
+/* ── Shared LDM Layout ────────────────────────────────────────────────── */
+.ldm-page { display:none; height:100%; }
+.ldm-page.active { display:flex; flex-direction:column; height:100%; }
+.ldm-body { display:flex; flex:1; overflow:hidden; }
+
+/* Left sidebar tree */
+.ldm-sb { width:220px; background:#fff; border-right:1px solid #e5e6eb; display:flex; flex-direction:column; flex-shrink:0; overflow:hidden; }
+.ldm-sb-hd { padding:10px 14px 8px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f2f4f7; flex-shrink:0; }
+.ldm-sb-hd-t { font-size:13px; font-weight:600; color:#1d2129; }
+.ldm-sb-add { width:22px; height:22px; border-radius:4px; border:none; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#86909c; }
+.ldm-sb-add:hover { background:#f2f4f7; color:#1a6fe8; }
+.ldm-sb-tree { flex:1; overflow-y:auto; padding:4px 0; }
+.ldm-tr { display:flex; align-items:center; gap:5px; padding:6px 10px; cursor:pointer; color:#4e5969; font-size:13px; user-select:none; border-radius:4px; margin:1px 6px; transition:background .12s; }
+.ldm-tr:hover { background:#f2f4f7; }
+.ldm-tr.act { background:#e6f4ff; color:#1a6fe8; font-weight:500; }
+.ldm-tr-badge { margin-left:auto; font-size:11px; color:#86909c; background:#f2f4f7; border-radius:9px; padding:1px 6px; flex-shrink:0; }
+.ldm-tr.act .ldm-tr-badge { background:#c6deff; color:#1a6fe8; }
+.ldm-sb-ft { padding:10px 12px; border-top:1px solid #e5e6eb; flex-shrink:0; }
+.ldm-btn-nt { width:100%; padding:6px; border:1px dashed #c9cdd4; border-radius:4px; background:none; color:#4e5969; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; transition:all .15s; }
+.ldm-btn-nt:hover { border-color:#1a6fe8; color:#1a6fe8; background:#e6f4ff; }
+
+/* Main content area */
+.ldm-main { flex:1; display:flex; overflow:hidden; min-width:0; }
+.ldm-detail { width:320px; flex-shrink:0; border-right:1px solid #e5e6eb; background:#fff; display:flex; flex-direction:column; overflow:hidden; }
+.ldm-detail-hd { padding:12px 14px 8px; border-bottom:1px solid #f2f4f7; flex-shrink:0; }
+.ldm-detail-title { font-size:13px; font-weight:600; color:#1d2129; margin-bottom:10px; }
+.ldm-detail-body { flex:1; overflow-y:auto; padding:12px 14px; }
+.ldm-detail-ft { padding:10px 14px; border-top:1px solid #e5e6eb; display:flex; gap:8px; flex-shrink:0; }
+
+/* Content panel (table area) */
+.ldm-content { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+.ldm-toolbar { padding:10px 14px; background:#fff; border-bottom:1px solid #e5e6eb; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.ldm-content-body { flex:1; overflow:auto; padding:14px; }
+
+/* Form fields */
+.ldm-fr { margin-bottom:10px; }
+.ldm-fl { font-size:12px; color:#86909c; margin-bottom:4px; display:block; }
+.ldm-fv { font-size:13px; color:#1d2129; }
+.ldm-fi { width:100%; height:30px; border:1px solid #e5e6eb; border-radius:4px; padding:0 8px; font-size:13px; outline:none; color:#1d2129; transition:border-color .15s; }
+.ldm-fi:focus { border-color:#1a6fe8; box-shadow:0 0 0 2px rgba(26,111,232,.1); }
+.ldm-fta { width:100%; height:56px; border:1px solid #e5e6eb; border-radius:4px; padding:6px 8px; font-size:13px; outline:none; color:#1d2129; resize:vertical; font-family:inherit; transition:border-color .15s; }
+.ldm-fta:focus { border-color:#1a6fe8; }
+.ldm-fsel { width:100%; height:30px; border:1px solid #e5e6eb; border-radius:4px; padding:0 8px; font-size:13px; outline:none; color:#1d2129; background:#fff; transition:border-color .15s; }
+.ldm-fsel:focus { border-color:#1a6fe8; }
+.ldm-fi-hint { font-size:11px; color:#86909c; margin-top:3px; }
+
+/* Tabs */
+.ldm-tabs { display:flex; border-bottom:1px solid #e5e6eb; flex-shrink:0; background:#fff; }
+.ldm-tab { padding:9px 14px; font-size:13px; color:#86909c; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; transition:all .15s; }
+.ldm-tab:hover { color:#1d2129; }
+.ldm-tab.act { color:#1a6fe8; border-bottom-color:#1a6fe8; font-weight:500; }
+.ldm-tp { display:none; }
+.ldm-tp.act { display:block; }
+
+/* Table */
+.ldm-tw { background:#fff; border-radius:6px; border:1px solid #e5e6eb; overflow:hidden; }
+.ldm-tw table { width:100%; border-collapse:collapse; }
+.ldm-tw thead th { padding:9px 12px; text-align:left; font-size:13px; color:#86909c; font-weight:500; background:#f7f8fa; border-bottom:1px solid #e5e6eb; white-space:nowrap; }
+.ldm-tw tbody tr { border-bottom:1px solid #f2f4f7; cursor:pointer; transition:background .12s; }
+.ldm-tw tbody tr:hover { background:#f7f9ff; }
+.ldm-tw tbody tr.sel { background:#e6f4ff; }
+.ldm-tw tbody tr:last-child { border-bottom:none; }
+.ldm-tw td { padding:8px 12px; font-size:13px; color:#1d2129; vertical-align:middle; }
+.ldm-tw tfoot td { padding:8px 12px; }
+
+/* Buttons */
+.ldm-btn { height:30px; padding:0 12px; border-radius:5px; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border:none; white-space:nowrap; transition:all .15s; }
+.ldm-bp { background:#1a6fe8; color:#fff; }
+.ldm-bp:hover { background:#1562d0; }
+.ldm-bd { background:#fff; color:#4e5969; border:1px solid #e5e6eb; }
+.ldm-bd:hover { border-color:#1a6fe8; color:#1a6fe8; }
+.ldm-bs { background:#fff; color:#f53f3f; border:1px solid #e5e6eb; }
+.ldm-bs:hover { border-color:#f53f3f; }
+.ldm-btn-sm { height:24px; padding:0 8px; font-size:12px; }
+.ldm-al { color:#1a6fe8; cursor:pointer; font-size:12px; background:none; border:none; padding:0; margin-right:6px; }
+.ldm-al:hover { text-decoration:underline; }
+.ldm-dl { color:#f53f3f; cursor:pointer; font-size:12px; background:none; border:none; padding:0; }
+.ldm-dl:hover { text-decoration:underline; }
+
+/* Tags / badges */
+.ldm-tag { display:inline-flex; align-items:center; padding:2px 7px; border-radius:3px; font-size:12px; font-weight:500; white-space:nowrap; }
+.ldm-t-blue { background:#e8f3ff; color:#1a6fe8; }
+.ldm-t-green { background:#e8ffea; color:#00b42a; }
+.ldm-t-gray { background:#f2f3f5; color:#86909c; }
+.ldm-t-orange { background:#fff7e8; color:#ff7d00; }
+.ldm-t-purple { background:#f5e8ff; color:#722ed1; }
+
+/* Section title */
+.ldm-sec-t { font-size:13px; font-weight:600; color:#1d2129; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid #f2f4f7; display:flex; align-items:center; justify-content:space-between; }
+
+/* Toolbar search */
+.ldm-si { display:flex; align-items:center; gap:6px; border:1px solid #e5e6eb; border-radius:5px; padding:0 8px; height:30px; background:#f7f8fa; transition:all .15s; flex:1; max-width:200px; }
+.ldm-si:focus-within { border-color:#1a6fe8; background:#fff; }
+.ldm-si input { border:none; outline:none; font-size:13px; color:#1d2129; width:100%; background:transparent; }
+.ldm-si input::placeholder { color:#c9cdd4; }
+
+/* Checkbox */
+.ldm-cb { width:14px; height:14px; cursor:pointer; }
+
+/* Status chips in PDM panel */
+.ldm-st-pending { background:#fff7e8; color:#ff7d00; }
+.ldm-st-confirmed { background:#e8ffea; color:#00b42a; }
+.ldm-st-skipped { background:#f2f3f5; color:#86909c; }
+
+/* Inline edit input inside table */
+.ldm-td-input { width:100%; border:1px solid #1a6fe8; border-radius:3px; padding:2px 6px; font-size:12px; outline:none; }
+
+/* Separator */
+.ldm-sep { width:1px; height:16px; background:#e5e6eb; flex-shrink:0; }
+
+/* Empty state */
+.ldm-empty { text-align:center; padding:32px 16px; color:#86909c; font-size:13px; }
+
+/* Tooltip-like hint */
+.ldm-hint { font-size:11px; color:#86909c; display:flex; align-items:center; gap:4px; }
+
+/* Axis constraint row */
+.ldm-constraint-row { background:#f7f8fa; border-radius:4px; padding:8px 10px; margin-bottom:6px; }
+.ldm-constraint-title { font-size:12px; font-weight:600; color:#4e5969; margin-bottom:6px; }
+.ldm-constraint-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.ldm-constraint-grid .ldm-fr { margin-bottom:0; }
+
+/* Scrollbar */
+.ldm-sb-tree::-webkit-scrollbar, .ldm-detail-body::-webkit-scrollbar, .ldm-content-body::-webkit-scrollbar { width:4px; height:4px; }
+.ldm-sb-tree::-webkit-scrollbar-thumb, .ldm-detail-body::-webkit-scrollbar-thumb, .ldm-content-body::-webkit-scrollbar-thumb { background:#d4d7de; border-radius:2px; }
+
+/* PDM confirm panel styles */
+.pdm-panel { background:#fff; border-radius:6px; border:1px solid #e5e6eb; overflow:hidden; }
+.pdm-batch-bar { padding:8px 14px; background:#f7f8fa; border-bottom:1px solid #e5e6eb; display:flex; align-items:center; gap:8px; }
+.pdm-count { font-size:12px; color:#86909c; margin-left:auto; }
+</style>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE 1: 逻辑实体 (LDM Entity)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ldm-entity" class="ldm-page active">
+  <div class="ldm-body">
+
+    <!-- Left Tree: ldm_entity list -->
+    <aside class="ldm-sb">
+      <div class="ldm-sb-hd">
+        <span class="ldm-sb-hd-t">逻辑实体</span>
+        <button class="ldm-sb-add" onclick="ldmEntityNew()" title="新建逻辑实体">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="ldm-sb-tree" id="ldm-entity-tree">
+        <!-- rendered by JS -->
+      </div>
+      <div class="ldm-sb-ft">
+        <button class="ldm-btn-nt" onclick="ldmEntityNew()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建实体
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right: Detail + Attribute Table -->
+    <div class="ldm-main">
+
+      <!-- Detail Form -->
+      <div class="ldm-detail">
+        <div class="ldm-detail-hd">
+          <div class="ldm-detail-title">实体详情</div>
+        </div>
+        <div class="ldm-detail-body" id="ldm-entity-detail">
+          <div class="ldm-fr">
+            <span class="ldm-fl">名称 <span style="color:#f53f3f">*</span></span>
+            <input class="ldm-fi" id="ldm-ent-name" placeholder="实体名称" value="传感器读数">
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">标识符 <span style="color:#f53f3f">*</span></span>
+            <input class="ldm-fi" id="ldm-ent-id" placeholder="如 SensorReading" value="SensorReading">
+            <div class="ldm-fi-hint">使用驼峰命名，全局唯一</div>
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">描述</span>
+            <textarea class="ldm-fta" id="ldm-ent-desc" placeholder="描述该逻辑实体的用途和范围">表示传感器在某时刻采集到的一次测量读数，包含时间戳与多维度观测值。</textarea>
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">实现关系 — 对应CDM实体</span>
+            <select class="ldm-fsel" id="ldm-ent-cdm" onchange="ldmEntityCdmChange(this.value)">
+              <option value="">（不关联）</option>
+              <option value="Observable" selected>Observable（可观测量）</option>
+              <option value="Measurement">Measurement（测量）</option>
+              <option value="Feature">Feature（要素）</option>
+              <option value="Property">Property（属性）</option>
+              <option value="Process">Process（过程）</option>
+            </select>
+            <div class="ldm-fi-hint" id="ldm-ent-cdm-hint" style="color:#00b42a">
+              ✓ 已关联至 CDM: Observable（可观测量）
+            </div>
+          </div>
+        </div>
+        <div class="ldm-detail-ft">
+          <button class="ldm-btn ldm-bp" style="flex:1" onclick="ldmEntitySave()">保存</button>
+          <button class="ldm-btn ldm-bd" onclick="ldmEntityReset()">重置</button>
+        </div>
+      </div>
+
+      <!-- Attribute Table -->
+      <div class="ldm-content">
+        <div class="ldm-toolbar">
+          <span style="font-size:13px;font-weight:600;color:#1d2129">属性列表</span>
+          <span style="font-size:12px;color:#86909c;margin-left:4px" id="ldm-ent-attr-count">4 个属性</span>
+          <div class="ldm-sep"></div>
+          <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="ldmEntityAddAttr()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加属性
+          </button>
+        </div>
+        <div class="ldm-content-body">
+          <div class="ldm-tw">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px">序号</th>
+                  <th style="width:130px">名称</th>
+                  <th style="width:150px">标识符</th>
+                  <th style="width:160px">类型</th>
+                  <th style="min-width:140px">实现的概念模型属性</th>
+                  <th style="width:100px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ldm-ent-attr-tbody">
+                <tr>
+                  <td style="color:#86909c;text-align:center">1</td>
+                  <td>时间戳</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">timestamp</code></td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px" onchange="ldmAttrTypeChange(this,0)">
+                      <option value="measure" selected>测量量</option>
+                      <option value="entity">逻辑实体</option>
+                    </select>
+                    <span class="ldm-tag ldm-t-orange" style="margin-top:3px;display:inline-flex">测量量: DateTime</span>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option>phenomenonTime</option>
+                      <option>resultTime</option>
+                      <option>validTime</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+                <tr class="sel">
+                  <td style="color:#86909c;text-align:center">2</td>
+                  <td>观测值</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">result</code></td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px" onchange="ldmAttrTypeChange(this,1)">
+                      <option value="measure" selected>测量量</option>
+                      <option value="entity">逻辑实体</option>
+                    </select>
+                    <span class="ldm-tag ldm-t-orange" style="margin-top:3px;display:inline-flex">测量量: Temperature</span>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>result</option>
+                      <option>hasResult</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">3</td>
+                  <td>传感器引用</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">sensor</code></td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px" onchange="ldmAttrTypeChange(this,2)">
+                      <option value="measure">测量量</option>
+                      <option value="entity" selected>逻辑实体</option>
+                    </select>
+                    <span class="ldm-tag ldm-t-blue" style="margin-top:3px;display:inline-flex">逻辑实体: Sensor</span>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option>madeBySensor</option>
+                      <option>observedBy</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">4</td>
+                  <td>质量标志</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">quality</code></td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option value="measure" selected>测量量</option>
+                      <option value="entity">逻辑实体</option>
+                    </select>
+                    <span class="ldm-tag ldm-t-orange" style="margin-top:3px;display:inline-flex">测量量: QualityFlag</span>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option>resultQuality</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6">
+                    <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="ldmEntityAddAttr()">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      添加属性
+                    </button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div><!-- /ldm-content -->
+    </div><!-- /ldm-main -->
+  </div><!-- /ldm-body -->
+</div><!-- /page-ldm-entity -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE 2: 测量量 (Measurement / Observable)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ldm-measure" class="ldm-page">
+  <div class="ldm-body">
+
+    <!-- Left Tree -->
+    <aside class="ldm-sb">
+      <div class="ldm-sb-hd">
+        <span class="ldm-sb-hd-t">测量量</span>
+        <button class="ldm-sb-add" onclick="ldmMeasureNew()" title="新建测量量">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="ldm-sb-tree" id="ldm-measure-tree">
+        <!-- rendered by JS -->
+      </div>
+      <div class="ldm-sb-ft">
+        <button class="ldm-btn-nt" onclick="ldmMeasureNew()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建测量量
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right panel -->
+    <div class="ldm-main" style="flex-direction:column;overflow:hidden">
+
+      <!-- Detail form row -->
+      <div style="background:#fff;border-bottom:1px solid #e5e6eb;padding:14px 16px;display:flex;gap:16px;flex-shrink:0;flex-wrap:wrap;">
+        <div style="flex:1;min-width:160px">
+          <span class="ldm-fl">名称 <span style="color:#f53f3f">*</span></span>
+          <input class="ldm-fi" id="ldm-meas-name" value="温度">
+        </div>
+        <div style="flex:1;min-width:160px">
+          <span class="ldm-fl">标识符 <span style="color:#f53f3f">*</span></span>
+          <input class="ldm-fi" id="ldm-meas-id" value="Temperature">
+        </div>
+        <div style="flex:2;min-width:200px">
+          <span class="ldm-fl">描述</span>
+          <input class="ldm-fi" id="ldm-meas-desc" placeholder="测量量描述" value="描述物体或环境的热力学温度">
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-shrink:0">
+          <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="ldmMeasureSave()">保存</button>
+          <button class="ldm-btn ldm-bd ldm-btn-sm">重置</button>
+        </div>
+      </div>
+
+      <!-- Tabs: 属性列表 / 测量配置 -->
+      <div class="ldm-tabs" style="background:#fff">
+        <div class="ldm-tab act" id="ldm-meas-tab0" onclick="ldmMeasTab(0)">属性列表</div>
+        <div class="ldm-tab" id="ldm-meas-tab1" onclick="ldmMeasTab(1)">测量配置</div>
+      </div>
+
+      <!-- Tab 0: 属性列表 -->
+      <div class="ldm-tp act" id="ldm-meas-tp0" style="flex:1;overflow:auto;padding:14px">
+        <div class="ldm-tw">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px">序号</th>
+                <th style="width:130px">名称</th>
+                <th style="width:150px">标识符</th>
+                <th style="width:120px">值类型</th>
+                <th style="width:100px">单位</th>
+                <th>描述</th>
+                <th style="width:80px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:#86909c;text-align:center">1</td>
+                <td>测量时刻</td>
+                <td><code style="font-size:12px;color:#1a6fe8">phenomenonTime</code></td>
+                <td><span class="ldm-tag ldm-t-gray">DateTime</span></td>
+                <td>—</td>
+                <td style="color:#86909c;font-size:12px">观测现象发生的时间</td>
+                <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+              </tr>
+              <tr class="sel">
+                <td style="color:#86909c;text-align:center">2</td>
+                <td>测量值</td>
+                <td><code style="font-size:12px;color:#1a6fe8">result</code></td>
+                <td><span class="ldm-tag ldm-t-orange">Real</span></td>
+                <td>°C</td>
+                <td style="color:#86909c;font-size:12px">实际测得的温度数值</td>
+                <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+              </tr>
+              <tr>
+                <td style="color:#86909c;text-align:center">3</td>
+                <td>质量等级</td>
+                <td><code style="font-size:12px;color:#1a6fe8">resultQuality</code></td>
+                <td><span class="ldm-tag ldm-t-purple">ENUM</span></td>
+                <td>—</td>
+                <td style="color:#86909c;font-size:12px">数据质量标志</td>
+                <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="7">
+                  <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="ldmMeasAddAttr()">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    添加属性
+                  </button>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 1: 测量配置 -->
+      <div class="ldm-tp" id="ldm-meas-tp1" style="flex:1;overflow:auto;padding:14px">
+        <!-- 可观测量 / 测量系统 selectors -->
+        <div style="display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap">
+          <div style="flex:1;min-width:180px">
+            <div class="ldm-sec-t" style="margin-bottom:8px">关联配置</div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">可观测量 (Observable Property)</span>
+              <select class="ldm-fsel" id="ldm-meas-obs">
+                <option value="">— 请选择 —</option>
+                <option value="AirTemperature" selected>AirTemperature（气温）</option>
+                <option value="WaterTemperature">WaterTemperature（水温）</option>
+                <option value="SoilTemperature">SoilTemperature（地温）</option>
+                <option value="BodyTemperature">BodyTemperature（体温）</option>
+              </select>
+            </div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">测量系统 (Measurement System)</span>
+              <select class="ldm-fsel" id="ldm-meas-sys">
+                <option value="">— 请选择 —</option>
+                <option value="SI" selected>SI（国际单位制）</option>
+                <option value="Imperial">Imperial（英制）</option>
+                <option value="Custom_Thermal">Custom_Thermal（自定义热力）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 坐标轴 table -->
+        <div class="ldm-sec-t">
+          坐标轴定义
+          <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="ldmMeasAddAxis()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加坐标轴
+          </button>
+        </div>
+        <div class="ldm-tw" id="ldm-axis-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px"><input type="checkbox" class="ldm-cb" id="ldm-axis-chk-all" onchange="ldmAxisCheckAll(this)"></th>
+                <th style="width:120px">轴名称</th>
+                <th style="width:110px">值类型</th>
+                <th style="width:90px">单位</th>
+                <th style="width:120px">值类型单位</th>
+                <th>约束</th>
+                <th style="width:80px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="ldm-axis-tbody">
+              <tr id="ldm-axis-row-0" class="sel">
+                <td><input type="checkbox" class="ldm-cb" checked onchange="ldmAxisRowCheck(this,0)"></td>
+                <td>magnitude</td>
+                <td>
+                  <select class="ldm-fsel" style="height:26px;font-size:12px">
+                    <option selected>Real</option><option>Integer</option><option>ENUM</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="ldm-fsel" style="height:26px;font-size:12px">
+                    <option selected>°C</option><option>°F</option><option>K</option>
+                  </select>
+                </td>
+                <td><span class="ldm-tag ldm-t-orange">Real / °C</span></td>
+                <td>
+                  <div class="ldm-constraint-grid" style="grid-template-columns:1fr 1fr 1fr;gap:5px">
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">下界</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="-273.15">
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">上界</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="1000">
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">初始值</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="20">
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <button class="ldm-dl ldm-btn-sm" onclick="ldmAxisDelete(0)">删除</button>
+                </td>
+              </tr>
+              <tr id="ldm-axis-row-1">
+                <td><input type="checkbox" class="ldm-cb" onchange="ldmAxisRowCheck(this,1)"></td>
+                <td>uncertainty</td>
+                <td>
+                  <select class="ldm-fsel" style="height:26px;font-size:12px">
+                    <option selected>Real</option><option>Integer</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="ldm-fsel" style="height:26px;font-size:12px">
+                    <option selected>°C</option><option>%</option>
+                  </select>
+                </td>
+                <td><span class="ldm-tag ldm-t-orange">Real / °C</span></td>
+                <td>
+                  <div class="ldm-constraint-grid" style="grid-template-columns:1fr 1fr 1fr;gap:5px">
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">下界</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="0">
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">上界</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="5">
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:#86909c;margin-bottom:2px">初始值</div>
+                      <input class="ldm-fi" style="height:24px;font-size:12px" value="0">
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <button class="ldm-dl ldm-btn-sm" onclick="ldmAxisDelete(1)">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /ldm-main -->
+  </div><!-- /ldm-body -->
+</div><!-- /page-ldm-measure -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE 3: 测量系统 (Measurement System)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ldm-meassys" class="ldm-page">
+  <div class="ldm-body">
+
+    <!-- Left Tree -->
+    <aside class="ldm-sb">
+      <div class="ldm-sb-hd">
+        <span class="ldm-sb-hd-t">测量系统</span>
+        <button class="ldm-sb-add" onclick="ldmMeasSysNew()" title="新建测量系统">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="ldm-sb-tree" id="ldm-meassys-tree"></div>
+      <div class="ldm-sb-ft">
+        <button class="ldm-btn-nt" onclick="ldmMeasSysNew()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建测量系统
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right: Detail + Axis Table -->
+    <div class="ldm-main">
+
+      <!-- Detail Form -->
+      <div class="ldm-detail">
+        <div class="ldm-detail-hd">
+          <div class="ldm-detail-title">测量系统详情</div>
+        </div>
+        <div class="ldm-detail-body">
+          <div class="ldm-fr">
+            <span class="ldm-fl">名称 <span style="color:#f53f3f">*</span></span>
+            <input class="ldm-fi" id="ldm-ms-name" value="国际单位制">
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">标识符 <span style="color:#f53f3f">*</span></span>
+            <input class="ldm-fi" id="ldm-ms-id" value="SI">
+            <div class="ldm-fi-hint">全局唯一，驼峰或全大写缩写</div>
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">坐标系</span>
+            <select class="ldm-fsel" id="ldm-ms-crs">
+              <option value="">— 请选择 —</option>
+              <option value="Cartesian" selected>Cartesian（笛卡尔坐标）</option>
+              <option value="Polar">Polar（极坐标）</option>
+              <option value="Geographic">Geographic（地理坐标）</option>
+              <option value="Custom">Custom（自定义）</option>
+            </select>
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">参考标准</span>
+            <input class="ldm-fi" id="ldm-ms-ref" value="ISO 80000 / BIPM SI Brochure">
+            <div class="ldm-fi-hint">如 ISO 标准编号或权威文献引用</div>
+          </div>
+          <div class="ldm-fr">
+            <span class="ldm-fl">描述</span>
+            <textarea class="ldm-fta" id="ldm-ms-desc">国际单位制（SI）是目前世界上最广泛使用的测量单位制，基于7个基本单位。</textarea>
+          </div>
+        </div>
+        <div class="ldm-detail-ft">
+          <button class="ldm-btn ldm-bp" style="flex:1" onclick="ldmMeasSysSave()">保存</button>
+          <button class="ldm-btn ldm-bd">重置</button>
+        </div>
+      </div>
+
+      <!-- Axis Table -->
+      <div class="ldm-content">
+        <div class="ldm-toolbar">
+          <span style="font-size:13px;font-weight:600;color:#1d2129">坐标轴定义</span>
+          <span style="font-size:12px;color:#86909c;margin-left:4px" id="ldm-ms-axis-count">3 个坐标轴</span>
+          <div class="ldm-sep"></div>
+          <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="ldmMeasSysAddAxis()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加坐标轴
+          </button>
+        </div>
+        <div class="ldm-content-body">
+          <div class="ldm-tw">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px">序号</th>
+                  <th style="min-width:120px">轴名称</th>
+                  <th style="min-width:140px">值类型</th>
+                  <th style="min-width:100px">单位</th>
+                  <th style="min-width:140px">值类型单位</th>
+                  <th style="width:80px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ldm-ms-axis-tbody">
+                <tr class="sel">
+                  <td style="color:#86909c;text-align:center">1</td>
+                  <td>
+                    <input class="ldm-td-input" value="magnitude">
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>Real</option>
+                      <option>Integer</option>
+                      <option>Quantity</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>（由测量量决定）</option>
+                      <option>m</option><option>kg</option><option>s</option><option>K</option>
+                    </select>
+                  </td>
+                  <td><span class="ldm-tag ldm-t-orange">Real / 动态</span></td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">2</td>
+                  <td>
+                    <input class="ldm-td-input" value="uncertainty">
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>Real</option>
+                      <option>Integer</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>%</option>
+                      <option>（由测量量决定）</option>
+                    </select>
+                  </td>
+                  <td><span class="ldm-tag ldm-t-gray">Real / %</span></td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">3</td>
+                  <td>
+                    <input class="ldm-td-input" value="quality">
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option>Real</option>
+                      <option>Integer</option>
+                      <option selected>ENUM</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="ldm-fsel" style="height:26px;font-size:12px">
+                      <option selected>—</option>
+                    </select>
+                  </td>
+                  <td><span class="ldm-tag ldm-t-purple">ENUM / —</span></td>
+                  <td>
+                    <button class="ldm-al">编辑</button>
+                    <button class="ldm-dl">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6">
+                    <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="ldmMeasSysAddAxis()">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      添加坐标轴
+                    </button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div><!-- /ldm-content -->
+    </div><!-- /ldm-main -->
+  </div><!-- /ldm-body -->
+</div><!-- /page-ldm-measys -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE 4: 值类型 (Value Type)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ldm-valuetype" class="ldm-page">
+  <div class="ldm-body">
+
+    <!-- Left Tree / List -->
+    <aside class="ldm-sb" style="width:200px">
+      <div class="ldm-sb-hd">
+        <span class="ldm-sb-hd-t">值类型</span>
+        <button class="ldm-sb-add" onclick="ldmVTNew()" title="新建值类型">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="ldm-sb-tree" id="ldm-vt-tree">
+        <div style="padding:6px 10px 3px;font-size:11px;color:#86909c;font-weight:600;letter-spacing:.5px">内置类型</div>
+        <div class="ldm-tr act" onclick="ldmVTSelect('Boolean')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Boolean
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('Integer')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Integer
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('Real')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Real
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('String')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          String
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('DateTime')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          DateTime
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('BlobRef')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#86909c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          BlobRef
+          <span class="ldm-tr-badge">内置</span>
+        </div>
+        <div style="padding:6px 10px 3px;margin-top:4px;font-size:11px;color:#86909c;font-weight:600;letter-spacing:.5px">用户枚举</div>
+        <div class="ldm-tr" onclick="ldmVTSelect('QualityFlag')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#722ed1" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          QualityFlag
+          <span class="ldm-tr-badge" style="background:#f5e8ff;color:#722ed1">ENUM</span>
+        </div>
+        <div class="ldm-tr" onclick="ldmVTSelect('StatusCode')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#722ed1" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          StatusCode
+          <span class="ldm-tr-badge" style="background:#f5e8ff;color:#722ed1">ENUM</span>
+        </div>
+      </div>
+      <div class="ldm-sb-ft">
+        <button class="ldm-btn-nt" onclick="ldmVTNew()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建枚举类型
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right: Detail + Enum Labels -->
+    <div class="ldm-main">
+
+      <!-- Detail Panel -->
+      <div class="ldm-detail" style="width:280px">
+        <div class="ldm-detail-hd">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="ldm-detail-title" style="margin-bottom:0">Boolean</div>
+            <span class="ldm-tag ldm-t-gray" id="ldm-vt-builtin-badge">内置</span>
+          </div>
+          <div style="font-size:12px;color:#86909c;margin-top:4px" id="ldm-vt-kind-label">原始类型</div>
+        </div>
+        <div class="ldm-detail-body" id="ldm-vt-detail-body">
+          <!-- Builtin view (default) -->
+          <div id="ldm-vt-builtin-view">
+            <div class="ldm-fr">
+              <span class="ldm-fl">标识符</span>
+              <div class="ldm-fv" style="font-family:monospace;font-size:13px;color:#1a6fe8">Boolean</div>
+            </div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">描述</span>
+              <div class="ldm-fv" style="font-size:12px;color:#4e5969">表示真/假二值逻辑量，对应 true / false。</div>
+            </div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">底层映射</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+                <span class="ldm-tag ldm-t-gray">C: bool</span>
+                <span class="ldm-tag ldm-t-gray">Java: boolean</span>
+                <span class="ldm-tag ldm-t-gray">JSON: boolean</span>
+                <span class="ldm-tag ldm-t-gray">IDL: boolean</span>
+              </div>
+            </div>
+          </div>
+          <!-- ENUM view (shown for enum types) -->
+          <div id="ldm-vt-enum-view" style="display:none">
+            <div class="ldm-fr">
+              <span class="ldm-fl">名称 <span style="color:#f53f3f">*</span></span>
+              <input class="ldm-fi" id="ldm-vt-name" value="质量标志">
+            </div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">标识符 <span style="color:#f53f3f">*</span></span>
+              <input class="ldm-fi" id="ldm-vt-id" value="QualityFlag">
+            </div>
+            <div class="ldm-fr">
+              <span class="ldm-fl">描述</span>
+              <textarea class="ldm-fta" id="ldm-vt-desc">用于标注测量数据的质量等级，枚举各等级标识。</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="ldm-detail-ft" id="ldm-vt-ft" style="display:none">
+          <button class="ldm-btn ldm-bp" style="flex:1" onclick="ldmVTSave()">保存</button>
+          <button class="ldm-btn ldm-bd">重置</button>
+        </div>
+      </div>
+
+      <!-- Enum Labels Table (shown only for ENUM types) -->
+      <div class="ldm-content" id="ldm-vt-enum-panel" style="display:none">
+        <div class="ldm-toolbar">
+          <span style="font-size:13px;font-weight:600;color:#1d2129">枚举标签</span>
+          <span style="font-size:12px;color:#86909c;margin-left:4px" id="ldm-vt-enum-count">4 个枚举值</span>
+          <div class="ldm-sep"></div>
+          <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="ldmVTAddLabel()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加枚举值
+          </button>
+        </div>
+        <div class="ldm-content-body">
+          <div class="ldm-tw">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px">序号</th>
+                  <th style="min-width:120px">名称</th>
+                  <th style="min-width:140px">标识符</th>
+                  <th style="width:50px">值</th>
+                  <th>描述</th>
+                  <th style="width:80px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ldm-vt-enum-tbody">
+                <tr class="sel">
+                  <td style="color:#86909c;text-align:center">1</td>
+                  <td>优质</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">GOOD</code></td>
+                  <td style="text-align:center;color:#86909c">0</td>
+                  <td style="font-size:12px;color:#86909c">数据质量良好，通过全部校验</td>
+                  <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">2</td>
+                  <td>可疑</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">SUSPECT</code></td>
+                  <td style="text-align:center;color:#86909c">1</td>
+                  <td style="font-size:12px;color:#86909c">数据存在异常，需人工复核</td>
+                  <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">3</td>
+                  <td>缺失</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">MISSING</code></td>
+                  <td style="text-align:center;color:#86909c">2</td>
+                  <td style="font-size:12px;color:#86909c">数据未采集或传输丢失</td>
+                  <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+                </tr>
+                <tr>
+                  <td style="color:#86909c;text-align:center">4</td>
+                  <td>无效</td>
+                  <td><code style="font-size:12px;color:#1a6fe8">INVALID</code></td>
+                  <td style="text-align:center;color:#86909c">3</td>
+                  <td style="font-size:12px;color:#86909c">数据超出合理范围或格式错误</td>
+                  <td><button class="ldm-al">编辑</button><button class="ldm-dl">删除</button></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6">
+                    <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="ldmVTAddLabel()">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      添加枚举值
+                    </button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Builtin type info panel (shown for non-ENUM) -->
+      <div class="ldm-content" id="ldm-vt-builtin-panel">
+        <div class="ldm-toolbar">
+          <span style="font-size:13px;font-weight:600;color:#1d2129">内置类型说明</span>
+        </div>
+        <div class="ldm-content-body">
+          <div class="ldm-tw">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:100px">标识符</th>
+                  <th style="width:80px">分类</th>
+                  <th style="width:80px">位宽参考</th>
+                  <th style="min-width:120px">JSON 表示</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="sel">
+                  <td><code style="color:#1a6fe8">Boolean</code></td>
+                  <td><span class="ldm-tag ldm-t-gray">原始</span></td>
+                  <td style="color:#86909c">1 bit</td>
+                  <td><code style="font-size:12px">boolean</code></td>
+                  <td style="font-size:12px;color:#86909c">真/假二值</td>
+                </tr>
+                <tr>
+                  <td><code style="color:#1a6fe8">Integer</code></td>
+                  <td><span class="ldm-tag ldm-t-gray">原始</span></td>
+                  <td style="color:#86909c">32/64 bit</td>
+                  <td><code style="font-size:12px">number (int)</code></td>
+                  <td style="font-size:12px;color:#86909c">有符号整数</td>
+                </tr>
+                <tr>
+                  <td><code style="color:#1a6fe8">Real</code></td>
+                  <td><span class="ldm-tag ldm-t-gray">原始</span></td>
+                  <td style="color:#86909c">64 bit IEEE</td>
+                  <td><code style="font-size:12px">number (float)</code></td>
+                  <td style="font-size:12px;color:#86909c">双精度浮点数</td>
+                </tr>
+                <tr>
+                  <td><code style="color:#1a6fe8">String</code></td>
+                  <td><span class="ldm-tag ldm-t-gray">原始</span></td>
+                  <td style="color:#86909c">可变长</td>
+                  <td><code style="font-size:12px">string</code></td>
+                  <td style="font-size:12px;color:#86909c">UTF-8 文本</td>
+                </tr>
+                <tr>
+                  <td><code style="color:#1a6fe8">DateTime</code></td>
+                  <td><span class="ldm-tag ldm-t-blue">时间</span></td>
+                  <td style="color:#86909c">ISO 8601</td>
+                  <td><code style="font-size:12px">string (date-time)</code></td>
+                  <td style="font-size:12px;color:#86909c">带时区的时间戳</td>
+                </tr>
+                <tr>
+                  <td><code style="color:#1a6fe8">BlobRef</code></td>
+                  <td><span class="ldm-tag ldm-t-orange">引用</span></td>
+                  <td style="color:#86909c">URI</td>
+                  <td><code style="font-size:12px">string (uri)</code></td>
+                  <td style="font-size:12px;color:#86909c">二进制对象外部引用</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /ldm-main -->
+  </div><!-- /ldm-body -->
+</div><!-- /page-ldm-valuetype -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE 5: PDM→LDM 建议确认 (PDM to LDM suggestion confirmation panel)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ldm-pdmconfirm" class="ldm-page">
+  <div class="ldm-body" style="flex-direction:column;overflow:hidden">
+
+    <!-- Page header -->
+    <div style="padding:12px 16px 10px;background:#fff;border-bottom:1px solid #e5e6eb;display:flex;align-items:center;gap:12px;flex-shrink:0">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1d2129">PDM → LDM 建议确认</div>
+        <div style="font-size:12px;color:#86909c;margin-top:2px">根据PDM数据字段自动推断LDM测量量映射，请逐项确认或调整</div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:#86909c">
+          待确认 <b style="color:#ff7d00" id="pdmc-pending-count">5</b> 项 &nbsp;·&nbsp;
+          已确认 <b style="color:#00b42a" id="pdmc-confirmed-count">2</b> 项 &nbsp;·&nbsp;
+          已跳过 <b style="color:#86909c" id="pdmc-skipped-count">1</b> 项
+        </span>
+        <div class="ldm-sep"></div>
+        <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcFilterAll()">全部</button>
+        <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcFilterPending()" style="color:#ff7d00;border-color:#ff7d00">待确认</button>
+      </div>
+    </div>
+
+    <!-- Batch action bar -->
+    <div class="pdm-batch-bar">
+      <input type="checkbox" class="ldm-cb" id="pdmc-check-all" onchange="pdmcCheckAll(this)" title="全选">
+      <span style="font-size:13px;color:#4e5969">批量操作</span>
+      <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcBatchConfirm()">批量确认</button>
+      <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcBatchSkip()">批量跳过</button>
+      <div class="ldm-sep"></div>
+      <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcImportIDL()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        导入 IDL
+      </button>
+      <span class="pdm-count" id="pdmc-selected-hint" style="display:none">已选 <b id="pdmc-sel-n">0</b> 项</span>
+    </div>
+
+    <!-- Main table -->
+    <div style="flex:1;overflow:auto;padding:12px 14px">
+      <div class="pdm-panel">
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr style="background:#f7f8fa;border-bottom:1px solid #e5e6eb">
+              <th style="width:36px;padding:9px 10px"><input type="checkbox" class="ldm-cb" onchange="pdmcCheckAll(this)"></th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;white-space:nowrap">PDM 字段 / IDL 标识符</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;white-space:nowrap">平台数据类型</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;min-width:150px">建议 LDM 测量量</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;min-width:100px">值类型</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;min-width:80px">单位</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;min-width:130px">约束</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;width:80px">状态</th>
+              <th style="padding:9px 10px;text-align:left;font-size:13px;color:#86909c;font-weight:500;white-space:nowrap;width:160px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="pdmc-tbody">
+
+            <!-- Row 1: confirmed -->
+            <tr style="border-bottom:1px solid #f2f4f7;background:#f9fff9" data-status="confirmed">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" disabled></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">sensorTemperature</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">SensorData.sensorTemperature</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">float32</span></td>
+              <td style="padding:8px 10px">
+                <span class="ldm-tag ldm-t-orange" style="font-family:monospace">Temperature</span>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">Real</span></td>
+              <td style="padding:8px 10px;color:#1d2129;font-size:13px">°C</td>
+              <td style="padding:8px 10px;font-size:12px;color:#4e5969">[-273.15, 1000]<br>初始值: 20</td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-confirmed">已确认</span></td>
+              <td style="padding:8px 10px">
+                <button class="ldm-al" onclick="pdmcEdit(this)">编辑</button>
+                <button class="ldm-dl" onclick="pdmcRevoke(this)">撤回</button>
+              </td>
+            </tr>
+
+            <!-- Row 2: confirmed -->
+            <tr style="border-bottom:1px solid #f2f4f7;background:#f9fff9" data-status="confirmed">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" disabled></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">eventTimestamp</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">EventRecord.eventTimestamp</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">uint64</span></td>
+              <td style="padding:8px 10px">
+                <span class="ldm-tag ldm-t-orange" style="font-family:monospace">PhenomenonTime</span>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">DateTime</span></td>
+              <td style="padding:8px 10px;color:#86909c;font-size:12px">—</td>
+              <td style="padding:8px 10px;font-size:12px;color:#86909c">无约束</td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-confirmed">已确认</span></td>
+              <td style="padding:8px 10px">
+                <button class="ldm-al" onclick="pdmcEdit(this)">编辑</button>
+                <button class="ldm-dl" onclick="pdmcRevoke(this)">撤回</button>
+              </td>
+            </tr>
+
+            <!-- Row 3: pending -->
+            <tr style="border-bottom:1px solid #f2f4f7" data-status="pending" id="pdmc-row-2">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" onchange="pdmcRowCheck()"></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">pressureReading</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">SensorData.pressureReading</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">float32</span></td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;min-width:130px">
+                  <option>Pressure（建议）</option>
+                  <option>AtmosphericPressure</option>
+                  <option>— 新建测量量 —</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px">
+                  <option selected>Real</option>
+                  <option>Integer</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;width:70px">
+                  <option selected>hPa</option>
+                  <option>Pa</option>
+                  <option>bar</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <div style="display:flex;gap:4px;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">下界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="0">
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">上界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="1100">
+                  </div>
+                </div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-pending">待确认</span></td>
+              <td style="padding:8px 10px;white-space:nowrap">
+                <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcRenameRow(this)">改标识符</button>
+              </td>
+            </tr>
+
+            <!-- Row 4: pending -->
+            <tr style="border-bottom:1px solid #f2f4f7" data-status="pending" id="pdmc-row-3">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" onchange="pdmcRowCheck()"></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">humidityPercent</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">SensorData.humidityPercent</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">uint8</span></td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;min-width:130px">
+                  <option>RelativeHumidity（建议）</option>
+                  <option>AbsoluteHumidity</option>
+                  <option>— 新建测量量 —</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px">
+                  <option>Real</option>
+                  <option selected>Integer</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;width:70px">
+                  <option selected>%</option>
+                  <option>g/m³</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <div style="display:flex;gap:4px;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">下界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="0">
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">上界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="100">
+                  </div>
+                </div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-pending">待确认</span></td>
+              <td style="padding:8px 10px;white-space:nowrap">
+                <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcRenameRow(this)">改标识符</button>
+              </td>
+            </tr>
+
+            <!-- Row 5: skipped -->
+            <tr style="border-bottom:1px solid #f2f4f7;opacity:.7" data-status="skipped" id="pdmc-row-4">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" disabled></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">internalCrc</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">SensorData.internalCrc</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">uint16</span></td>
+              <td style="padding:8px 10px;color:#86909c;font-size:12px">— 已跳过 —</td>
+              <td style="padding:8px 10px;color:#86909c;font-size:12px">—</td>
+              <td style="padding:8px 10px;color:#86909c;font-size:12px">—</td>
+              <td style="padding:8px 10px;color:#86909c;font-size:12px">—</td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-skipped">已跳过</span></td>
+              <td style="padding:8px 10px">
+                <button class="ldm-al" onclick="pdmcRestoreRow(this)">恢复</button>
+              </td>
+            </tr>
+
+            <!-- Row 6: pending -->
+            <tr style="border-bottom:1px solid #f2f4f7" data-status="pending" id="pdmc-row-5">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" onchange="pdmcRowCheck()"></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">windSpeedMs</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">WeatherData.windSpeedMs</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">float32</span></td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;min-width:130px">
+                  <option>WindSpeed（建议）</option>
+                  <option>— 新建测量量 —</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px">
+                  <option selected>Real</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;width:70px">
+                  <option selected>m/s</option>
+                  <option>km/h</option>
+                  <option>knot</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <div style="display:flex;gap:4px;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">下界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="0">
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">上界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="100">
+                  </div>
+                </div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-pending">待确认</span></td>
+              <td style="padding:8px 10px;white-space:nowrap">
+                <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcRenameRow(this)">改标识符</button>
+              </td>
+            </tr>
+
+            <!-- Row 7: pending with rename in progress -->
+            <tr style="border-bottom:1px solid #f2f4f7;background:#fffbf0" data-status="pending" id="pdmc-row-6">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" onchange="pdmcRowCheck()"></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">batteryVoltage</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">DeviceStatus.batteryVoltage</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                  <span style="font-size:11px;color:#86909c">新标识符:</span>
+                  <input class="ldm-fi" style="height:22px;font-size:12px;width:130px;font-family:monospace" value="BatteryVoltage" id="pdmc-rename-input-6">
+                  <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcRenameConfirm(6)">确认改名</button>
+                  <button class="ldm-dl" style="font-size:12px;background:none;border:none;cursor:pointer" onclick="pdmcRenameCancel(6)">取消</button>
+                </div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">float32</span></td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;min-width:130px">
+                  <option>Voltage（建议）</option>
+                  <option>— 新建测量量 —</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px">
+                  <option selected>Real</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;width:70px">
+                  <option selected>V</option>
+                  <option>mV</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <div style="display:flex;gap:4px;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">下界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="0">
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">上界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="4.2">
+                  </div>
+                </div>
+              </td>
+              <td style="padding:8px 10px">
+                <span class="ldm-tag ldm-st-pending">待确认</span>
+                <div style="font-size:11px;color:#ff7d00;margin-top:3px">改标识符中...</div>
+              </td>
+              <td style="padding:8px 10px;white-space:nowrap">
+                <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" style="color:#86909c;border-color:#c9cdd4" disabled>改标识符</button>
+              </td>
+            </tr>
+
+            <!-- Row 8: pending -->
+            <tr style="border-bottom:none" data-status="pending" id="pdmc-row-7">
+              <td style="padding:8px 10px"><input type="checkbox" class="ldm-cb pdmc-row-cb" onchange="pdmcRowCheck()"></td>
+              <td style="padding:8px 10px">
+                <div style="font-size:13px;font-weight:500;color:#1d2129;font-family:monospace">signalRssi</div>
+                <div style="font-size:11px;color:#86909c;margin-top:1px">DeviceStatus.signalRssi</div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-t-gray">int16</span></td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;min-width:130px">
+                  <option>SignalStrength（建议）</option>
+                  <option>RSSI</option>
+                  <option>— 新建测量量 —</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px">
+                  <option selected>Integer</option>
+                  <option>Real</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <select class="ldm-fsel" style="height:26px;font-size:12px;width:70px">
+                  <option selected>dBm</option>
+                  <option>dB</option>
+                </select>
+              </td>
+              <td style="padding:8px 10px">
+                <div style="display:flex;gap:4px;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">下界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="-120">
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:12px">
+                    <span style="color:#86909c;width:28px">上界</span>
+                    <input class="ldm-fi" style="height:22px;font-size:12px;width:60px" value="0">
+                  </div>
+                </div>
+              </td>
+              <td style="padding:8px 10px"><span class="ldm-tag ldm-st-pending">待确认</span></td>
+              <td style="padding:8px 10px;white-space:nowrap">
+                <button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>
+                <button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcRenameRow(this)">改标识符</button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /table area -->
+
+  </div><!-- /ldm-body -->
+</div><!-- /page-ldm-pdmconfirm -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     JavaScript: Interactive behavior for all LDM pages
+     ════════════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── LDM Entity tree data ──────────────────────────────────────────────── */
+var ldmEntities = [
+  { id:'SensorReading', name:'传感器读数', cdm:'Observable', attrCount:4 },
+  { id:'Sensor',        name:'传感器',     cdm:'Feature',    attrCount:5 },
+  { id:'Platform',      name:'平台',       cdm:'Feature',    attrCount:3 },
+  { id:'Deployment',    name:'部署',       cdm:'Process',    attrCount:6 },
+  { id:'FeatureOfInterest', name:'感兴趣要素', cdm:'Feature', attrCount:2 },
+];
+var ldmEntitySel = 0;
+
+function ldmRenderEntityTree() {
+  var el = document.getElementById('ldm-entity-tree');
+  if (!el) return;
+  el.innerHTML = ldmEntities.map(function(e,i){
+    return '<div class="ldm-tr'+(i===ldmEntitySel?' act':'')+'" onclick="ldmEntitySelect('+i+')">'
+      +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'
+      +e.name
+      +'<span class="ldm-tr-badge">'+e.cdm+'</span>'
+    +'</div>';
+  }).join('');
+}
+
+function ldmEntitySelect(i) {
+  ldmEntitySel = i;
+  ldmRenderEntityTree();
+  var e = ldmEntities[i];
+  document.getElementById('ldm-ent-name').value = e.name;
+  document.getElementById('ldm-ent-id').value   = e.id;
+  document.getElementById('ldm-ent-attr-count').textContent = e.attrCount+' 个属性';
+  var sel = document.getElementById('ldm-ent-cdm');
+  for(var j=0;j<sel.options.length;j++){
+    if(sel.options[j].value===e.cdm){ sel.selectedIndex=j; break; }
+  }
+  ldmEntityCdmChange(e.cdm);
+}
+
+function ldmEntityCdmChange(val) {
+  var hint = document.getElementById('ldm-ent-cdm-hint');
+  if (val) {
+    hint.style.color = '#00b42a';
+    hint.textContent = '✓ 已关联至 CDM: '+val;
+  } else {
+    hint.style.color = '#86909c';
+    hint.textContent = '未关联CDM实体';
+  }
+}
+
+function ldmEntityNew() {
+  ldmEntities.push({ id:'NewEntity'+ldmEntities.length, name:'新实体', cdm:'', attrCount:0 });
+  ldmEntitySelect(ldmEntities.length-1);
+}
+
+function ldmEntitySave() {
+  var e = ldmEntities[ldmEntitySel];
+  e.name = document.getElementById('ldm-ent-name').value || e.name;
+  e.id   = document.getElementById('ldm-ent-id').value   || e.id;
+  e.cdm  = document.getElementById('ldm-ent-cdm').value;
+  ldmRenderEntityTree();
+  ldmShowToast('已保存: '+e.name);
+}
+
+function ldmEntityReset() { ldmEntitySelect(ldmEntitySel); }
+
+function ldmEntityAddAttr() {
+  var tb = document.getElementById('ldm-ent-attr-tbody');
+  var n  = tb.rows.length+1;
+  var tr = tb.insertRow();
+  tr.innerHTML = '<td style="color:#86909c;text-align:center">'+n+'</td>'
+    +'<td><input class="ldm-td-input" value="新属性" style="width:90px"></td>'
+    +'<td><input class="ldm-td-input" value="newAttr" style="width:110px;font-family:monospace"></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option value="measure">测量量</option><option value="entity">逻辑实体</option></select></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option>— 请选择 —</option></select></td>'
+    +'<td><button class="ldm-al">编辑</button><button class="ldm-dl" onclick="this.closest(\'tr\').remove()">删除</button></td>';
+  ldmEntities[ldmEntitySel].attrCount = tb.rows.length;
+  document.getElementById('ldm-ent-attr-count').textContent = tb.rows.length+' 个属性';
+}
+
+function ldmAttrTypeChange(sel, idx) {
+  var badge = sel.parentElement.querySelector('.ldm-tag');
+  if (!badge) return;
+  if (sel.value==='measure') {
+    badge.className='ldm-tag ldm-t-orange'; badge.textContent='测量量: 请选择';
+  } else {
+    badge.className='ldm-tag ldm-t-blue'; badge.textContent='逻辑实体: 请选择';
+  }
+}
+
+
+/* ── LDM Measure tree data ─────────────────────────────────────────────── */
+var ldmMeasures = [
+  { id:'Temperature',     name:'温度',   desc:'热力学温度' },
+  { id:'Pressure',        name:'气压',   desc:'大气压强' },
+  { id:'RelativeHumidity',name:'相对湿度',desc:'相对湿度百分比' },
+  { id:'WindSpeed',       name:'风速',   desc:'水平风速' },
+  { id:'PhenomenonTime',  name:'现象时刻',desc:'观测现象发生时刻' },
+  { id:'SignalStrength',  name:'信号强度',desc:'设备信号强度RSSI' },
+];
+var ldmMeasureSel = 0;
+
+function ldmRenderMeasureTree() {
+  var el = document.getElementById('ldm-measure-tree');
+  if(!el) return;
+  el.innerHTML = ldmMeasures.map(function(m,i){
+    return '<div class="ldm-tr'+(i===ldmMeasureSel?' act':'')+'" onclick="ldmMeasureSelect('+i+')">'
+      +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      +m.name
+      +'<span class="ldm-tr-badge">M</span>'
+    +'</div>';
+  }).join('');
+}
+
+function ldmMeasureSelect(i) {
+  ldmMeasureSel = i;
+  ldmRenderMeasureTree();
+  var m = ldmMeasures[i];
+  document.getElementById('ldm-meas-name').value = m.name;
+  document.getElementById('ldm-meas-id').value   = m.id;
+  document.getElementById('ldm-meas-desc').value = m.desc;
+}
+
+function ldmMeasureNew() {
+  ldmMeasures.push({ id:'NewMeasure'+ldmMeasures.length, name:'新测量量', desc:'' });
+  ldmMeasureSelect(ldmMeasures.length-1);
+}
+
+function ldmMeasureSave() {
+  var m = ldmMeasures[ldmMeasureSel];
+  m.name = document.getElementById('ldm-meas-name').value || m.name;
+  m.id   = document.getElementById('ldm-meas-id').value   || m.id;
+  m.desc = document.getElementById('ldm-meas-desc').value;
+  ldmRenderMeasureTree();
+  ldmShowToast('已保存: '+m.name);
+}
+
+function ldmMeasTab(i) {
+  [0,1].forEach(function(j){
+    document.getElementById('ldm-meas-tab'+j).classList.toggle('act', j===i);
+    document.getElementById('ldm-meas-tp'+j).classList.toggle('act', j===i);
+  });
+}
+
+function ldmMeasAddAttr() {
+  var tb = document.querySelector('#ldm-meas-tp0 tbody');
+  if(!tb) return;
+  var n = tb.rows.length+1;
+  var tr = tb.insertRow();
+  tr.innerHTML = '<td style="color:#86909c;text-align:center">'+n+'</td>'
+    +'<td><input class="ldm-td-input" value="新属性" style="width:90px"></td>'
+    +'<td><input class="ldm-td-input" value="newAttr" style="width:110px;font-family:monospace"></td>'
+    +'<td><span class="ldm-tag ldm-t-gray">String</span></td>'
+    +'<td>—</td><td style="color:#86909c;font-size:12px"></td>'
+    +'<td><button class="ldm-al">编辑</button><button class="ldm-dl" onclick="this.closest(\'tr\').remove()">删除</button></td>';
+}
+
+var ldmAxisCount = 2;
+function ldmMeasAddAxis() {
+  var tb = document.getElementById('ldm-axis-tbody');
+  var idx = ldmAxisCount++;
+  var tr = tb.insertRow();
+  tr.id = 'ldm-axis-row-'+idx;
+  tr.innerHTML = '<td><input type="checkbox" class="ldm-cb" onchange="ldmAxisRowCheck(this,'+idx+')"></td>'
+    +'<td><input class="ldm-td-input" value="axis'+idx+'" style="width:90px"></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option selected>Real</option><option>Integer</option><option>ENUM</option></select></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option selected>（动态）</option></select></td>'
+    +'<td><span class="ldm-tag ldm-t-gray">—</span></td>'
+    +'<td><div class="ldm-constraint-grid" style="grid-template-columns:1fr 1fr 1fr;gap:5px">'
+    +'<div><div style="font-size:11px;color:#86909c;margin-bottom:2px">下界</div><input class="ldm-fi" style="height:24px;font-size:12px" value=""></div>'
+    +'<div><div style="font-size:11px;color:#86909c;margin-bottom:2px">上界</div><input class="ldm-fi" style="height:24px;font-size:12px" value=""></div>'
+    +'<div><div style="font-size:11px;color:#86909c;margin-bottom:2px">初始值</div><input class="ldm-fi" style="height:24px;font-size:12px" value=""></div>'
+    +'</div></td>'
+    +'<td><button class="ldm-dl ldm-btn-sm" onclick="ldmAxisDelete('+idx+')">删除</button></td>';
+}
+
+function ldmAxisDelete(idx) {
+  var row = document.getElementById('ldm-axis-row-'+idx);
+  if(row) row.remove();
+}
+
+function ldmAxisCheckAll(chk) {
+  document.querySelectorAll('#ldm-axis-tbody input[type=checkbox]').forEach(function(c){c.checked=chk.checked;});
+}
+
+function ldmAxisRowCheck(chk, idx) {
+  var row = document.getElementById('ldm-axis-row-'+idx);
+  if(row) row.classList.toggle('sel', chk.checked);
+}
+
+
+/* ── LDM MeasSys tree data ─────────────────────────────────────────────── */
+var ldmMeasSysList = [
+  { id:'SI',        name:'国际单位制', crs:'Cartesian', ref:'ISO 80000' },
+  { id:'Imperial',  name:'英制单位',   crs:'Cartesian', ref:'NIST HB 44' },
+  { id:'Custom_Thermal', name:'自定义热力', crs:'Custom', ref:'' },
+];
+var ldmMeasSysSel = 0;
+
+function ldmRenderMeasSysTree() {
+  var el = document.getElementById('ldm-measys-tree');
+  if(!el) return;
+  el.innerHTML = ldmMeasSysList.map(function(s,i){
+    return '<div class="ldm-tr'+(i===ldmMeasSysSel?' act':'')+'" onclick="ldmMeasSysSelect('+i+')">'
+      +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
+      +s.name
+    +'</div>';
+  }).join('');
+}
+
+function ldmMeasSysSelect(i) {
+  ldmMeasSysSel = i;
+  ldmRenderMeasSysTree();
+  var s = ldmMeasSysList[i];
+  document.getElementById('ldm-ms-name').value = s.name;
+  document.getElementById('ldm-ms-id').value   = s.id;
+  document.getElementById('ldm-ms-ref').value  = s.ref;
+  var sel = document.getElementById('ldm-ms-crs');
+  for(var j=0;j<sel.options.length;j++){
+    if(sel.options[j].value===s.crs){ sel.selectedIndex=j; break; }
+  }
+}
+
+function ldmMeasSysNew() {
+  ldmMeasSysList.push({ id:'NewSys'+ldmMeasSysList.length, name:'新测量系统', crs:'Cartesian', ref:'' });
+  ldmMeasSysSelect(ldmMeasSysList.length-1);
+}
+
+function ldmMeasSysSave() {
+  var s = ldmMeasSysList[ldmMeasSysSel];
+  s.name = document.getElementById('ldm-ms-name').value || s.name;
+  s.id   = document.getElementById('ldm-ms-id').value   || s.id;
+  s.ref  = document.getElementById('ldm-ms-ref').value;
+  s.crs  = document.getElementById('ldm-ms-crs').value;
+  ldmRenderMeasSysTree();
+  ldmShowToast('已保存: '+s.name);
+}
+
+function ldmMeasSysAddAxis() {
+  var tb = document.getElementById('ldm-ms-axis-tbody');
+  var n  = tb.rows.length+1;
+  var tr = tb.insertRow();
+  tr.innerHTML = '<td style="color:#86909c;text-align:center">'+n+'</td>'
+    +'<td><input class="ldm-td-input" value="newAxis"></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option selected>Real</option><option>Integer</option><option>ENUM</option></select></td>'
+    +'<td><select class="ldm-fsel" style="height:26px;font-size:12px"><option selected>—</option></select></td>'
+    +'<td><span class="ldm-tag ldm-t-gray">— / —</span></td>'
+    +'<td><button class="ldm-al">编辑</button><button class="ldm-dl" onclick="this.closest(\'tr\').remove()">删除</button></td>';
+  document.getElementById('ldm-ms-axis-count').textContent = tb.rows.length+' 个坐标轴';
+}
+
+
+/* ── LDM Value Type ────────────────────────────────────────────────────── */
+var ldmVTBuiltin = {
+  Boolean:  { desc:'真/假二值逻辑量，对应 true / false。',  maps:['C: bool','Java: boolean','JSON: boolean','IDL: boolean'] },
+  Integer:  { desc:'有符号整数，映射到各平台 int32/int64。', maps:['C: int32_t','Java: int','JSON: number (int)','IDL: long'] },
+  Real:     { desc:'双精度浮点数，IEEE 754 binary64。',      maps:['C: double','Java: double','JSON: number (float)','IDL: double'] },
+  String:   { desc:'UTF-8 编码文本，可变长字符串。',         maps:['C: char*','Java: String','JSON: string','IDL: string'] },
+  DateTime: { desc:'带时区的时间戳，ISO 8601 格式。',        maps:['C: time_t','Java: Instant','JSON: string (date-time)','IDL: string'] },
+  BlobRef:  { desc:'二进制对象外部引用，存储为 URI。',       maps:['C: char*','Java: URI','JSON: string (uri)','IDL: string'] },
+};
+
+function ldmVTSelect(vtId) {
+  document.querySelectorAll('#ldm-vt-tree .ldm-tr').forEach(function(el){
+    el.classList.toggle('act', el.textContent.trim().indexOf(vtId)===0 || el.onclick && el.onclick.toString().indexOf("'"+vtId+"'")>-1);
+  });
+  document.querySelectorAll('#ldm-vt-tree .ldm-tr').forEach(function(el){
+    el.classList.remove('act');
+    var fn = el.getAttribute('onclick');
+    if(fn && fn.indexOf("'"+vtId+"'")>-1) el.classList.add('act');
+  });
+
+  var isBuiltin = !!ldmVTBuiltin[vtId];
+  var bv = document.getElementById('ldm-vt-builtin-view');
+  var ev = document.getElementById('ldm-vt-enum-view');
+  var ft = document.getElementById('ldm-vt-ft');
+  var ep = document.getElementById('ldm-vt-enum-panel');
+  var bp = document.getElementById('ldm-vt-builtin-panel');
+  var badge = document.getElementById('ldm-vt-builtin-badge');
+  var kindLabel = document.getElementById('ldm-vt-kind-label');
+  var detailTitle = document.querySelector('#page-ldm-valuetype .ldm-detail-title');
+
+  if(detailTitle) detailTitle.textContent = vtId;
+
+  if(isBuiltin) {
+    bv.style.display='';
+    ev.style.display='none';
+    ft.style.display='none';
+    ep.style.display='none';
+    bp.style.display='';
+    badge.style.display='';
+    kindLabel.textContent='原始类型';
+    var info = ldmVTBuiltin[vtId];
+    bv.innerHTML = '<div class="ldm-fr"><span class="ldm-fl">标识符</span>'
+      +'<div class="ldm-fv" style="font-family:monospace;font-size:13px;color:#1a6fe8">'+vtId+'</div></div>'
+      +'<div class="ldm-fr"><span class="ldm-fl">描述</span>'
+      +'<div class="ldm-fv" style="font-size:12px;color:#4e5969">'+info.desc+'</div></div>'
+      +'<div class="ldm-fr"><span class="ldm-fl">底层映射</span>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">'
+      +info.maps.map(function(m){ return '<span class="ldm-tag ldm-t-gray">'+m+'</span>'; }).join('')
+      +'</div></div>';
+  } else {
+    bv.style.display='none';
+    ev.style.display='';
+    ft.style.display='';
+    ep.style.display='';
+    bp.style.display='none';
+    badge.style.display='none';
+    kindLabel.textContent='用户枚举 (ENUM)';
+    document.getElementById('ldm-vt-id').value = vtId;
+  }
+}
+
+function ldmVTNew() {
+  var id = prompt('请输入新枚举类型标识符 (如 MyStatusEnum):', 'NewEnum');
+  if(!id) return;
+  var treeEl = document.getElementById('ldm-vt-tree');
+  var div = document.createElement('div');
+  div.className = 'ldm-tr';
+  div.setAttribute('onclick', "ldmVTSelect('"+id+"')");
+  div.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#722ed1" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'
+    +id+'<span class="ldm-tr-badge" style="background:#f5e8ff;color:#722ed1">ENUM</span>';
+  treeEl.appendChild(div);
+  ldmVTSelect(id);
+}
+
+function ldmVTSave() {
+  ldmShowToast('枚举类型已保存');
+}
+
+function ldmVTAddLabel() {
+  var tb = document.getElementById('ldm-vt-enum-tbody');
+  var n  = tb.rows.length+1;
+  var tr = tb.insertRow();
+  tr.innerHTML = '<td style="color:#86909c;text-align:center">'+n+'</td>'
+    +'<td><input class="ldm-td-input" value="新枚举值" style="width:80px"></td>'
+    +'<td><input class="ldm-td-input" value="NEW_VALUE" style="width:100px;font-family:monospace"></td>'
+    +'<td style="text-align:center"><input class="ldm-td-input" value="'+(n-1)+'" style="width:36px;text-align:center"></td>'
+    +'<td><input class="ldm-td-input" value=""></td>'
+    +'<td><button class="ldm-al">编辑</button><button class="ldm-dl" onclick="this.closest(\'tr\').remove()">删除</button></td>';
+  document.getElementById('ldm-vt-enum-count').textContent = tb.rows.length+' 个枚举值';
+}
+
+
+/* ── PDM → LDM confirm panel ───────────────────────────────────────────── */
+function pdmcUpdateCounts() {
+  var rows = document.querySelectorAll('#pdmc-tbody tr');
+  var pending=0,confirmed=0,skipped=0;
+  rows.forEach(function(r){
+    var s=r.getAttribute('data-status');
+    if(s==='pending')   pending++;
+    if(s==='confirmed') confirmed++;
+    if(s==='skipped')   skipped++;
+  });
+  var pe=document.getElementById('pdmc-pending-count');
+  var ce=document.getElementById('pdmc-confirmed-count');
+  var se=document.getElementById('pdmc-skipped-count');
+  if(pe) pe.textContent=pending;
+  if(ce) ce.textContent=confirmed;
+  if(se) se.textContent=skipped;
+}
+
+function pdmcConfirmRow(btn) {
+  var tr = btn.closest('tr');
+  tr.setAttribute('data-status','confirmed');
+  tr.style.background='#f9fff9';
+  tr.style.opacity='1';
+  var statusCell = tr.cells[tr.cells.length-2];
+  statusCell.innerHTML='<span class="ldm-tag ldm-st-confirmed">已确认</span>';
+  var opCell = tr.cells[tr.cells.length-1];
+  opCell.innerHTML='<button class="ldm-al" onclick="pdmcEdit(this)">编辑</button>'
+    +'<button class="ldm-dl" onclick="pdmcRevoke(this)">撤回</button>';
+  tr.querySelectorAll('input[type=checkbox].ldm-row-cb').forEach(function(c){c.disabled=true;c.checked=false;});
+  pdmcUpdateCounts();
+}
+
+function pdmcSkipRow(btn) {
+  var tr = btn.closest('tr');
+  tr.setAttribute('data-status','skipped');
+  tr.style.opacity='0.7';
+  var statusCell = tr.cells[tr.cells.length-2];
+  statusCell.innerHTML='<span class="ldm-tag ldm-st-skipped">已跳过</span>';
+  var opCell = tr.cells[tr.cells.length-1];
+  opCell.innerHTML='<button class="ldm-al" onclick="pdmcRestoreRow(this)">恢复</button>';
+  pdmcUpdateCounts();
+}
+
+function pdmcRevoke(btn) {
+  var tr = btn.closest('tr');
+  tr.setAttribute('data-status','pending');
+  tr.style.background='';
+  tr.style.opacity='1';
+  var statusCell = tr.cells[tr.cells.length-2];
+  statusCell.innerHTML='<span class="ldm-tag ldm-st-pending">待确认</span>';
+  var opCell = tr.cells[tr.cells.length-1];
+  opCell.innerHTML='<button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcConfirmRow(this)" style="margin-right:4px">确认</button>'
+    +'<button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcSkipRow(this)" style="margin-right:4px">跳过</button>'
+    +'<button class="ldm-btn ldm-bd ldm-btn-sm" onclick="pdmcRenameRow(this)">改标识符</button>';
+  pdmcUpdateCounts();
+}
+
+function pdmcRestoreRow(btn) { pdmcRevoke(btn); }
+function pdmcEdit(btn) { ldmShowToast('编辑确认项（原型占位）'); }
+
+function pdmcRenameRow(btn) {
+  var tr = btn.closest('tr');
+  var idCell = tr.cells[1];
+  var identEl = idCell.querySelector('div:first-child');
+  var curId = identEl ? identEl.textContent.trim() : '';
+  var renameHtml = '<div style="display:flex;align-items:center;gap:6px;margin-top:5px">'
+    +'<span style="font-size:11px;color:#86909c">新标识符:</span>'
+    +'<input class="ldm-fi" style="height:22px;font-size:12px;width:130px;font-family:monospace" value="'+curId+'" class="pdmc-rename-input">'
+    +'<button class="ldm-btn ldm-bp ldm-btn-sm" onclick="pdmcRenameConfirmInline(this)">确认改名</button>'
+    +'<button class="ldm-dl" style="font-size:12px;background:none;border:none;cursor:pointer" onclick="pdmcRenameCancelInline(this)">取消</button>'
+    +'</div>';
+  var existing = idCell.querySelector('.pdmc-rename-wrap');
+  if(!existing) {
+    var wrap = document.createElement('div');
+    wrap.className='pdmc-rename-wrap';
+    wrap.innerHTML = renameHtml;
+    idCell.appendChild(wrap);
+    tr.style.background='#fffbf0';
+    var statusCell = tr.cells[tr.cells.length-2];
+    var hint = document.createElement('div');
+    hint.style='font-size:11px;color:#ff7d00;margin-top:3px';
+    hint.textContent='改标识符中...';
+    hint.className='pdmc-rename-hint';
+    statusCell.appendChild(hint);
+    btn.disabled=true;
+    btn.style.color='#86909c';
+    btn.style.borderColor='#c9cdd4';
+  }
+}
+
+function pdmcRenameConfirmInline(btn) {
+  var wrap = btn.closest('.pdmc-rename-wrap');
+  var input = wrap.querySelector('input');
+  var newId = input.value.trim();
+  var tr = btn.closest('tr');
+  var idCell = tr.cells[1];
+  var identEl = idCell.querySelector('div:first-child');
+  if(newId && identEl) identEl.textContent = newId;
+  wrap.remove();
+  tr.style.background='';
+  var hint = tr.querySelector('.pdmc-rename-hint');
+  if(hint) hint.remove();
+  var renameBtn = tr.querySelector('button[onclick*="pdmcRenameRow"]');
+  if(!renameBtn) {
+    var opCell = tr.cells[tr.cells.length-1];
+    var btns = opCell.querySelectorAll('button');
+    btns.forEach(function(b){if(b.textContent.trim()==='改标识符'){b.disabled=false;b.style.color='';b.style.borderColor='';}});
+  }
+  ldmShowToast('标识符已更新为: '+newId);
+}
+
+function pdmcRenameCancelInline(btn) {
+  var wrap = btn.closest('.pdmc-rename-wrap');
+  var tr = btn.closest('tr');
+  wrap.remove();
+  tr.style.background='';
+  var hint = tr.querySelector('.pdmc-rename-hint');
+  if(hint) hint.remove();
+  var opCell = tr.cells[tr.cells.length-1];
+  opCell.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='改标识符'){b.disabled=false;b.style.color='';b.style.borderColor='';}
+  });
+}
+
+function pdmcRenameConfirm(idx) {
+  var input = document.getElementById('pdmc-rename-input-'+idx);
+  if(input) ldmShowToast('标识符已更新为: '+input.value);
+}
+function pdmcRenameCancel(idx) { ldmShowToast('已取消改名'); }
+
+function pdmcCheckAll(chk) {
+  document.querySelectorAll('.pdmc-row-cb:not(:disabled)').forEach(function(c){c.checked=chk.checked;});
+  pdmcRowCheck();
+}
+
+function pdmcRowCheck() {
+  var checked = document.querySelectorAll('.pdmc-row-cb:checked').length;
+  var hint = document.getElementById('pdmc-selected-hint');
+  var selN = document.getElementById('pdmc-sel-n');
+  if(hint && selN) {
+    hint.style.display = checked>0?'':'none';
+    selN.textContent = checked;
+  }
+}
+
+function pdmcBatchConfirm() {
+  document.querySelectorAll('.pdmc-row-cb:checked').forEach(function(c){
+    var confirmBtn = c.closest('tr').querySelector('.ldm-bp');
+    if(confirmBtn) pdmcConfirmRow(confirmBtn);
+  });
+  document.getElementById('pdmc-check-all').checked=false;
+  pdmcRowCheck();
+}
+
+function pdmcBatchSkip() {
+  document.querySelectorAll('.pdmc-row-cb:checked').forEach(function(c){
+    var skipBtn = c.closest('tr').querySelectorAll('.ldm-bd')[0];
+    if(skipBtn) pdmcSkipRow(skipBtn);
+  });
+  document.getElementById('pdmc-check-all').checked=false;
+  pdmcRowCheck();
+}
+
+function pdmcFilterAll() { ldmShowToast('显示全部条目'); }
+function pdmcFilterPending() { ldmShowToast('筛选待确认条目（原型占位）'); }
+function pdmcImportIDL() { ldmShowToast('导入 IDL 文件（原型占位）'); }
+
+
+/* ── Toast helper ──────────────────────────────────────────────────────── */
+var ldmToastTimer = null;
+function ldmShowToast(msg) {
+  var t = document.getElementById('ldm-toast');
+  if(!t) {
+    t = document.createElement('div');
+    t.id='ldm-toast';
+    t.style='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2129;color:#fff;'
+      +'font-size:13px;padding:8px 18px;border-radius:20px;z-index:9999;pointer-events:none;opacity:0;'
+      +'transition:opacity .2s;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.opacity='1';
+  if(ldmToastTimer) clearTimeout(ldmToastTimer);
+  ldmToastTimer=setTimeout(function(){t.style.opacity='0';},2000);
+}
+
+
+/* ── Init all trees on load ────────────────────────────────────────────── */
+(function init(){
+  ldmRenderEntityTree();
+  ldmRenderMeasureTree();
+  ldmRenderMeasSysTree();
+  pdmcUpdateCounts();
+})();
+</script>
